@@ -747,7 +747,7 @@ function buildFrontLens() {
       ctx.drawImage(logo, px(0) - wL / 2, py(-37.5) - hL / 2, wL, hL);
       tex.needsUpdate = true;
     };
-    logo.src = './assets/kronos_logo.png';
+    logo.src = './assets/kronos_logo.png?v=14';
 
     // Bandera a cuadros estilo pincel, solo en blanco (el negro es la propia lámina), lado derecho:
     // de x = +41,0 mm (borde de la pantalla) a x = +67,25 mm (borde de la lámina), y = +3,6 … −26,4 mm;
@@ -757,7 +757,7 @@ function buildFrontLens() {
       ctx.drawImage(flag, px(41.0), py(3.6), 262.5, 300);
       tex.needsUpdate = true;
     };
-    flag.src = './assets/bandera_blanca.png';
+    flag.src = './assets/bandera_blanca.png?v=19';
   }
 
   // Polycarbonate sheet mesh (with rounded corners)
