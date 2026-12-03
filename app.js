@@ -732,7 +732,7 @@ function buildFrontLens() {
   ctx.fillText('2', px(ledX[6][0]), py(ledX[6][1] - 4.4)); // LED de alarma 2
   ctx.fillStyle = 'rgba(220, 228, 238, 0.72)';
   ctx.font = 'bold 17px monospace';
-  ctx.fillText('KART DATA LOGGER · IP67', px(0), py(-36.2));
+  if (ACTIVE_VER === 'v0') ctx.fillText('KART DATA LOGGER · IP67', px(0), py(-36.2));
 
   // Bandera a cuadros en el lateral derecho (franja entre la ventana LCD y los botones),
   // cuadros de 2,2 mm inclinados -18° como en el boceto de la lámina
@@ -755,6 +755,17 @@ function buildFrontLens() {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
+
+  // Logo KRONOS (lima) centrado bajo la ventana LCD: alto 4,6 mm (~25,5 mm de ancho), centro y = -37,5 mm
+  if (ACTIVE_VER !== 'v0') {
+    const logo = new Image();
+    logo.onload = () => {
+      const hL = 46, wL = hL * logo.width / logo.height;
+      ctx.drawImage(logo, px(0) - wL / 2, py(-37.5) - hL / 2, wL, hL);
+      tex.needsUpdate = true;
+    };
+    logo.src = './assets/kronos_logo.png';
+  }
 
   // Polycarbonate sheet mesh (with rounded corners)
   const sheetGeo = new THREE.PlaneGeometry(w, h);
