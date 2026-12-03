@@ -3,10 +3,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
 // ============================================================================
-// 0. VERSION CONFIGURATION (v0.0 Estado 0 vs v1.0 Slim Cost-Down)
+// 0. VERSION CONFIGURATION (v0.0 Estado 0 · v1.0 Slim Cost-Down · v1.1 Correcciones eléctricas)
 // ============================================================================
 const _urlParams = new URLSearchParams(window.location.search);
-const ACTIVE_VER = (_urlParams.get('v') === '0' || _urlParams.get('v') === 'v0') ? 'v0' : 'v1';
+const _vParam = (_urlParams.get('v') || '').toLowerCase();
+const ACTIVE_VER = (_vParam === '0' || _vParam === 'v0') ? 'v0'
+  : (_vParam === '1' || _vParam === 'v1' || _vParam === '1.0') ? 'v1'
+  : 'v11'; // por defecto: última revisión hardware v1.1
+const VER_PARAM = { v0: '0', v1: '1', v11: '11' };
 
 const VER_CFG = ACTIVE_VER === 'v0' ? {
   ver: 'v0',
@@ -43,6 +47,17 @@ const VER_CFG = ACTIVE_VER === 'v0' ? {
   icSubLabel: 'PCB 4L LeadFree HASL 1-Cara (134 × 82 mm)',
   icList: ['U1', 'U2', 'U5', 'U6', 'PS1', 'U8', 'U10', 'U7', 'J4', 'J6'],
 };
+// v1.1 = misma mecánica Slim que v1.0 (reutiliza sus STL) + PCB corregida
+if (ACTIVE_VER === 'v11') {
+  Object.assign(VER_CFG, {
+    ver: 'v11',
+    assetBase: './assets/v11',
+    meshBase: './assets/v1',
+    brandTitle: 'KART DATA LOGGER v1.1 SLIM — Visor 3D',
+    brandSub: '143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · 5 correcciones eléctricas',
+    drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 135 SMD Top',
+  });
+}
 
 // Update topbar UI & tab state immediately
 document.getElementById('brand-title').textContent = VER_CFG.brandTitle;
@@ -54,7 +69,7 @@ document.querySelectorAll('.vtab[data-ver]').forEach((btn) => {
   btn.addEventListener('click', () => {
     if (btn.dataset.ver === ACTIVE_VER) return;
     const next = new URLSearchParams(window.location.search);
-    next.set('v', btn.dataset.ver === 'v0' ? '0' : '1');
+    next.set('v', VER_PARAM[btn.dataset.ver] || '11');
     next.delete('diff');
     if (targetExplode > 0.05) next.set('explode', targetExplode.toFixed(2));
     else next.delete('explode');
@@ -79,6 +94,10 @@ document.getElementById('btn-diff-go-v0').addEventListener('click', () => {
 document.getElementById('btn-diff-go-v1').addEventListener('click', () => {
   if (ACTIVE_VER === 'v1') { setDiffModal(false); return; }
   window.location.search = '?v=1&explode=1';
+});
+document.getElementById('btn-diff-go-v11').addEventListener('click', () => {
+  if (ACTIVE_VER === 'v11') { setDiffModal(false); return; }
+  window.location.search = '?v=11&explode=1';
 });
 if (_urlParams.get('diff') === '1') setDiffModal(true);
 
@@ -317,13 +336,30 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
 };
 
+if (ACTIVE_VER === 'v11') {
+  Object.assign(PART_CATALOG.pcb, {
+    name: 'PCB 4L 1 Cara HASL v1.1 (135 SMD Top)',
+    tag: 'JLCPCB · v1.1 CORREGIDA',
+    desc: 'Revisión v1.1 de la placa v1.0: corrige 5 fallos eléctricos críticos (masas sin conectar en MAX31856/BMI270/MAX-M10S/U.FL/CA-IS3741, contención en SPI3_MISO, Hard-Reset que no disparaba, corte de carga del TP4056 a ~30 °C y SK6812 alimentados a 3,3 V). DRC KiCad 8.0.9 con paridad esquemático↔PCB: 0 errores, 0 sin conectar.',
+  });
+  PART_CATALOG.pcb.specs = [
+    ['Revisión', 'v1.1 (tag v1.1.0) · BOM 49 líneas (+1 Basic)'],
+    ['Masas', 'U5 DGND · U3 GND · U2 GND×2 · J1 GND · U6 GNDA/GNDB'],
+    ['MISO termopar', 'Nueva red TC_MISO → GPIO13 (SPI3_MISO solo IMU)'],
+    ['Hard-Reset', 'Q6 2N7002 → AO3400A (C20917) · 2,5–11 s'],
+    ['Carga TP4056', 'R3 10 k → 5,6 k (C23189) · ventana ≈ 5–45 °C'],
+    ['Shift-LEDs', 'Q3/R50 → VSYS (SK6812 VDD ≥ 3,5 V)'],
+    ...PART_CATALOG.pcb.specs.filter(([k]) => k !== 'Presupuesto real'),
+  ];
+}
+
 // Detailed descriptions for clicking directly on major PCB ICs
 const IC_DETAILS = {
   U1:  ['ESP32-S3-WROOM-1-N16R8', 'C2913202', ACTIVE_VER === 'v0' ? 'MCU Dual-Core 240 MHz + BLE 5.0 + Wi-Fi + 16 MB Flash + 8 MB PSRAM.' : 'MCU Dual-Core 240 MHz + BLE 5.0 + Wi-Fi + 16 MB Flash interna (~12 MB telemetría = 5–8 h a 25 Hz) + 8 MB PSRAM.'],
   U2:  ['u-blox MAX-M10S-00B', 'C4153167', 'Receptor GNSS multiconstelación 25 Hz reales (GPS+Galileo+GLONASS+BeiDou) con LNA y filtro SAW internos.'],
   U3:  ['Bosch BMI270', 'C2836813', 'IMU 6 ejes (acelerómetro ±16 g + giroscopio ±2000 °/s) para fuerzas G laterales/longitudinales y mapa de circuito.'],
   U5:  ['MAX31856MUD+', 'C116632', 'Conversor de termopar tipo K (EGT escape hasta 1000 °C) con compensación de unión fría, en isla aislada 1500 V.'],
-  U6:  ['CA-IS3741HB', 'C3647120', 'Aislador digital SPI de 4 canales (3,75 kVrms) cruzando la barrera galvánica de ≥2,5 mm.'],
+  U6:  ['CA-IS3741HB', 'C3647120', 'Aislador digital SPI de 4 canales (3,75 kVrms) cruzando la barrera galvánica de ≥2,5 mm.' + (ACTIVE_VER === 'v11' ? ' v1.1: salida VO4 en red dedicada TC_MISO → GPIO13 y GNDA/GNDB conectadas.' : '')],
   U7:  ['TI ADS1115IDGSR', 'C37593', 'ADC de 16 bits I2C para lectura de precisión de sonda de temperatura de agua (NTC / PT100).'],
   U8:  ACTIVE_VER === 'v0' ? ['TI BQ24075RGTR', 'C15464', 'Cargador LiPo 1S 1,5 A con Power-Path integrado y NTC (v0.0).'] : ['TP4056-42-ESOP8', 'C16581', 'Cargador LiPo 1S 800 mA Promotional Extended ($0 fee) con monitorización NTC y Power-Path hardware (SS34 + AO3401A).'],
   U9:  ['MAX17048G+T10', 'C2682616', 'Fuel-Gauge I2C ModelGauge (solo en v0.0; sustituido por divisor ADC Basic en v1.0).'],
@@ -982,12 +1018,13 @@ const loadTex = (url) => new Promise((res, rej) => texLoader.load(url, res, unde
 async function initAssembly() {
   const status = document.getElementById('loader-status');
   try {
-    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER.toUpperCase()} MJF PA12)…`;
+    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
     const base = VER_CFG.assetBase;
+    const meshBase = VER_CFG.meshBase || base;
     const [frontGeo, rearGeo, btnGeo, topTex, botTex, compsResp] = await Promise.all([
-      loadSTL(`${base}/front_housing.stl`),
-      loadSTL(`${base}/rear_cover.stl`),
-      loadSTL(`${base}/button_single.stl`),
+      loadSTL(`${meshBase}/front_housing.stl`),
+      loadSTL(`${meshBase}/rear_cover.stl`),
+      loadSTL(`${meshBase}/button_single.stl`),
       loadTex(`${base}/pcb_top.png`),
       loadTex(`${base}/pcb_bot.png`),
       fetch(`${base}/pcb_components.json`),
