@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kart Data Logger v1.2 — Visor 3D Interactivo & Despiece</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.2</div>
+    <div class="loader-sub" id="loader-status">Inicializando mallas MJF PA12 y PCB ENIG 4 capas…</div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>KART DATA LOGGER v1.2 — Visor 3D</h1>
+        <span>144 × 92 × 36 mm · 100 % PA12 IP67 · PCB 4L ENIG · 25 Hz GNSS</span>
+      </div>
+    </div>
+    <div class="top-badges">
+      <div class="badge green">✓ 0 Errores DRC · 141 SMD</div>
+      <div class="badge blue">✓ 16/16 Fit 3D = 0,00 mm³</div>
+      <div class="badge">Clic en pieza = Inspeccionar · Doble clic = Explotar</div>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <h2>Capas y Componentes</h2>
+      <span class="hint-chip">Clic para enfocar</span>
+    </div>
+    <div class="part-list" id="part-list"></div>
+  </aside>
+
+  <aside class="inspector empty" id="inspector">
+    <div class="insp-header">
+      <div>
+        <span class="insp-tag tag-jlcpcb" id="insp-tag">JLCPCB</span>
+        <h3 class="insp-title" id="insp-title">Componente</h3>
+      </div>
+      <button class="insp-close" id="insp-close" title="Cerrar">✕</button>
+    </div>
+    <p class="insp-desc" id="insp-desc"></p>
+    <div class="spec-grid" id="insp-specs"></div>
+    <div class="insp-actions">
+      <button class="mini-btn" id="btn-focus-part">🎯 Enfocar</button>
+      <button class="mini-btn" id="btn-isolate-part">👁️ Aislar pieza</button>
+    </div>
+  </aside>
+
+  <div id="canvas-wrap"></div>
+  <div id="tooltip"></div>
+
+  <div class="dock">
+    <button class="btn" id="toggle-sidebar">☰ Piezas</button>
+    <button class="btn primary" id="btn-explode">💥 Explotar</button>
+    <div class="slider-box">
+      <label for="explode-slider">Despiece</label>
+      <input id="explode-slider" type="range" min="0" max="100" value="0" />
+      <span class="slider-val" id="explode-val">0%</span>
+    </div>
+    <div class="dock-sep"></div>
+    <button class="btn" id="btn-xray" title="Hace semitransparente la carcasa PA12 para ver el interior montado">🩻 Rayos X</button>
+    <button class="btn active" id="btn-leds" title="Animación en vivo de los 7 LEDs SK6812 Shift-Lights">🚦 Shift-LEDs</button>
+    <div class="dock-sep"></div>
+    <button class="btn cam-btn" data-cam="iso">Isométrica</button>
+    <button class="btn cam-btn" data-cam="front">Frontal</button>
+    <button class="btn cam-btn" data-cam="rear">Trasera M8</button>
+    <button class="btn cam-btn" data-cam="pcb">PCB Bot</button>
+    <button class="btn cam-btn" data-cam="side">Perfil</button>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1255 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+// ============================================================================
+// 1. MASTER ENGINEERING CATALOG (Real Models, LCSC Codes & CAD Coordinates)
+// ============================================================================
+const PART_CATALOG = {
+  front_housing: {
+    name: 'Carcasa Frontal MJF PA12',
+    sub: '144 × 92 × 16,5 mm · 52,3 g',
+    swatch: '#3a4252',
+    tag: 'JLCPCB 3D · PA12',
+    tagClass: 'tag-3d',
+    explodeZ: 46,
+    desc: 'Carcasa frontal 100 % plástico Nylon PA12 sinterizado (MJF) con acabado negro teñido y vapor smoothing. Incorpora ventana LCD, rebaje para lámina gráfica, 7 guías de luz LED, 4 guías cautivas para botones, ranura USB-C lateral y 4 torres de cierre con piloto Ø2,2 mm para tornillos autorroscantes (cero insertos metálicos).',
+    specs: [
+      ['Archivo STEP', '01_Front_Housing_MJF_PA12.step'],
+      ['Material', 'MJF PA12 Nylon Negro (100 % plástico)'],
+      ['Masa estimada', '52,3 g (51,8 cm³)'],
+      ['Ventana LCD', '79,0 × 53,0 mm (cuna 85,6 × 63,4 mm)'],
+      ['Ranura USB-C', 'X = -49,0 mm, Z = 23,5 mm (pared sólida)'],
+      ['Sellado', 'Lengüeta compresión junta tórica Ø2,0 mm'],
+    ],
+  },
+  buttons: {
+    name: '4× Botones Cautivos (Guantes)',
+    sub: 'SW1 MENU · SW2 VIEW · SW3 MEM · SW4 PWR',
+    swatch: '#ff5252',
+    tag: 'JLCPCB 3D · PA12',
+    tagClass: 'tag-3d',
+    explodeZ: 68,
+    desc: 'Juego de 4 pulsadores cautivos de 15 × 15 mm con bisel ergonómico para operar con guantes de karting. Su faldón interior queda retenido dentro de la carcasa frontal y su vástago de 2,35 mm apoya directamente sobre los 4 pulsadores SMD TS-1187A de la PCB.',
+    specs: [
+      ['Archivo STEP', '03_Button_Plunger_Set_4x_PA12.step'],
+      ['Posiciones', 'SW1/SW2 (-54,5) · SW3/SW4 (+54,5 mm)'],
+      ['Masa (4 uds)', '4,2 g totales en PA12'],
+      ['Pulsador PCB', '4× XKB TS-1187A-B-A-B (LCSC C318884)'],
+      ['Recorrido libre', '0,15 mm nominal sobre actuador 1,5 mm'],
+    ],
+  },
+  lcd: {
+    name: 'Pantalla LCD 2,9" Transflectiva',
+    sub: 'ERC240160FS-2 · 240×160 · FPC 25p',
+    swatch: '#94c5a3',
+    tag: 'EXTERNO · BuyDisplay',
+    tagClass: 'tag-ext',
+    explodeZ: 22,
+    desc: 'Pantalla monocromo FSTN transflectiva de alto contraste legible a pleno sol sin retroiluminación (consumo < 2 mA de día) y con backlight LED blanco regulable por PWM para conducción nocturna. Conecta a la cara inferior de la PCB mediante cable plano FPC de 25 pines.',
+    specs: [
+      ['Modelo real', 'EastRising ERC240160FS-2 (3,3 V SPI)'],
+      ['Dimensiones', '85,0 × 62,8 × 4,4 mm (área 79×53 mm)'],
+      ['Interfaz', 'SPI 4 hilos + FPC 25p paso 0,5 mm → J6'],
+      ['Fijación', 'Cinta espuma doble cara 0,4 mm en F.Cu'],
+      ['Proveedor', 'BuyDisplay.com (EastRising)'],
+    ],
+  },
+  pcb: {
+    name: 'PCB 4 Capas ENIG (141 SMD)',
+    sub: '134 × 82 × 1,6 mm · JLC04161H-3313',
+    swatch: '#1f8a4c',
+    tag: 'JLCPCB PCBA · 4L ENIG',
+    tagClass: 'tag-jlcpcb',
+    explodeZ: 0,
+    desc: 'Placa electrónica comercial de 4 capas con acabado oro químico ENIG, impedancia controlada (50 Ω RF GPS y 90 Ω diferencial USB), barrera de aislamiento galvánico de 1500 V (≥2,5 mm) para el termopar EGT y zona RF Keep-Out libre de cobre bajo la antena del ESP32-S3. 101/101 redes ruteadas, 0 errores DRC en KiCad 8.',
+    specs: [
+      ['Gerbers / BOM / CPL', '16 archivos · 60 líneas únicas · 141 piezas'],
+      ['MCU Principal', 'ESP32-S3-WROOM-1-N16R8 (C2913202)'],
+      ['GNSS 25 Hz', 'u-blox MAX-M10S-00B (C4153167) + L_BT'],
+      ['IMU / Memoria', 'Bosch BMI270 (C2836813) + W25Q256 32 MB'],
+      ['Gestión Energía', 'BQ24075 + TPS63020 + MAX17048 + AP2112K'],
+      ['Aislamiento EGT', 'PS1 B0303XT + U6 CA-IS3741HB + MAX31856'],
+      ['Conectores', 'USB-C TYPE-C-31-M-12 · FPC 25p · 4× JST'],
+    ],
+  },
+  oring: {
+    name: 'Junta Tórica Perimetral IP67',
+    sub: 'Cordón silicona Ø2,0 mm · Canal continuo',
+    swatch: '#e53935',
+    tag: 'EXTERNO · Sellado IP67',
+    tagClass: 'tag-ext',
+    explodeZ: -18,
+    desc: 'Cordón continuo de silicona de Ø2,0 mm alojado en el canal perimetral de 2,2 × 1,6 mm de la tapa trasera y comprimido 0,55 mm por la lengüeta de la carcasa frontal para garantizar estanqueidad IP67 frente a lluvia intensa y lavado del kart.',
+    specs: [
+      ['Especificación', 'Cordón silicona Ø2,0 mm (Shore 60A)'],
+      ['Perímetro aprox.', '~445 mm (cortar a medida y unir a tope)'],
+      ['Alojamiento', 'Canal 2,2 × 1,6 mm en Z = 19,5 mm'],
+      ['Compresión', '27 % nominal (óptimo estanqueidad estática)'],
+    ],
+  },
+  battery: {
+    name: 'Batería LiPo 1S 3000 mAh (3 hilos)',
+    sub: 'LP103665 · PCM + NTC 10 kΩ · JST-PH 3p',
+    swatch: '#c0cad6',
+    tag: 'EXTERNO · LiPo 3 hilos',
+    tagClass: 'tag-ext',
+    explodeZ: -32,
+    desc: 'Pack LiPo prismático de 3,7 V y 3000 mAh con circuito de protección PCM y termistor NTC 10 kΩ integrado (3 hilos) para carga segura al sol en pista. Proporciona entre 13 y 15 horas reales de uso continuo de día y se recarga en ~3 h por USB-C.',
+    specs: [
+      ['Modelo real', 'LP103665 3-wire NTC 10K JST-PH 2.0 3p'],
+      ['Medidas pack', '65–67 × 36 × 10 mm (cuna 70,0 × 38,5 mm)'],
+      ['Pinout J5', 'Pin 1: VBAT(+) · Pin 2: NTC · Pin 3: GND(-)'],
+      ['Autonomía real', '13–15 h día (sin backlight) / 9–10 h noche'],
+      ['Cargador PCB', 'TI BQ24075 Power-Path + Fuel Gauge MAX17048'],
+    ],
+  },
+  gps_patch: {
+    name: 'Antena GPS/GNSS Activa 25×25 mm',
+    sub: 'Taoglas AP.25F.07.0078A · U.FL 78 mm',
+    swatch: '#d9c598',
+    tag: 'EXTERNO · DigiKey / Mouser',
+    tagClass: 'tag-ext',
+    explodeZ: -32,
+    desc: 'Antena cerámica patch activa de 2 etapas LNA + filtro SAW para GPS/Galileo/GLONASS/BeiDou a 25 Hz. Alojada en su cuna dedicada de 25,8 × 25,8 mm en la tapa trasera plástica (transparente a RF) y conectada al receptor u-blox MAX-M10S mediante latiguillo coaxial U.FL.',
+    specs: [
+      ['Modelo real', 'Taoglas AP.25F.07.0078A (Activa 2-stage)'],
+      ['Dimensiones', '25,0 × 25,0 × 8,0 mm (cuna 25,8 × 25,8 mm)'],
+      ['Cable / Conector', 'Coaxial Ø1,13 mm · 78 mm · I-PEX MHF1 (U.FL)'],
+      ['Alimentación RF', '3,3 V por coaxial vía L_BT (C12100) + R51'],
+      ['Proveedor', 'DigiKey / Mouser (en stock)'],
+    ],
+  },
+  binders: {
+    name: '2× Conectores IP67 Binder 712 + Cables',
+    sub: 'RPM 3p (Izq) · Temperaturas 4p/7p (Der)',
+    swatch: '#9ca3af',
+    tag: 'EXTERNO · Mouser / DigiKey',
+    tagClass: 'tag-ext',
+    explodeZ: -50,
+    desc: 'Dos conectores circulares subminiatura roscados M9×0,5 IP67 montados simétricamente en la tapa trasera. Se conectan a la cara B.Cu de la PCB mediante latiguillos internos cortos (~5 cm) con conectores JST GH (1,25 mm) para absorber vibraciones y facilitar el mantenimiento.',
+    specs: [
+      ['Conector RPM (3p)', 'Binder 09-0408-00-03 → JST GHR-03V-S (J3_INT)'],
+      ['Conector Temps (4p)', 'Binder 09-0412-00-04 (o 7p 09-0424-00-07)'],
+      ['Latiguillos Temps', '2× JST GHR-02V-S → J2A (EGT iso) y J2B (Agua)'],
+      ['Fijación trasera', 'Alojamientos D-flat M9 en (-46, -19) y (+46, -19)'],
+      ['Estanqueidad', 'IP67 con junta tórica plana contra carcasa'],
+    ],
+  },
+  rear_cover: {
+    name: 'Tapa Trasera PA12 + Rosca Ciega M8',
+    sub: '144 × 92 × 19,5 mm · 88,4 g · 0 % Metal',
+    swatch: '#2c3340',
+    tag: 'JLCPCB 3D · PA12',
+    tagClass: 'tag-3d',
+    explodeZ: -70,
+    desc: 'Tapa trasera estructural 100 % Nylon PA12 sin ninguna pieza metálica. Incluye jefe central monolítico Ø24 mm con 6 nervios radiales y rosca helicoidal ciega ISO M8×1,25 integrada (5 mm de techo macizo estanco) para atornillar directamente a la pletina del volante del kart.',
+    specs: [
+      ['Archivo STEP', '02_Rear_Cover_MJF_PA12.step'],
+      ['Anclaje volante', 'Rosca helicoidal ciega ISO M8×1,25 × 11,5 mm'],
+      ['Refuerzo estructural', 'Base 6 mm + jefe Ø24 mm + 6 nervios radiales'],
+      ['Cunas integradas', 'LiPo 70,0×38,5 mm + GPS 25,8×25,8 mm'],
+      ['Cierre', '4× tornillos plástico Ø2,9×10 mm en H1,H2,H3,H6'],
+      ['Masa estimada', '88,4 g (87,5 cm³ PA12)'],
+    ],
+  },
+};
+
+// Detailed descriptions for clicking directly on major PCB ICs
+const IC_DETAILS = {
+  U1:  ['ESP32-S3-WROOM-1-N16R8', 'C2913202', 'MCU Dual-Core 240 MHz + BLE 5.0 + Wi-Fi + 16 MB Flash + 8 MB PSRAM. Antena PCB sobre zona RF Keep-Out libre de cobre.'],
+  U2:  ['u-blox MAX-M10S-00B', 'C4153167', 'Receptor GNSS multiconstelación 25 Hz reales (GPS+Galileo+GLONASS+BeiDou) con LNA y filtro SAW internos.'],
+  U3:  ['Bosch BMI270', 'C2836813', 'IMU 6 ejes (acelerómetro ±16 g + giroscopio ±2000 °/s) para fuerzas G laterales/longitudinales y mapa de circuito.'],
+  U5:  ['MAX31856MUD+', 'C116632', 'Conversor de termopar tipo K (EGT escape hasta 1000 °C) con compensación de unión fría, en isla aislada 1500 V.'],
+  U6:  ['CA-IS3741HB', 'C3647120', 'Aislador digital SPI de 4 canales (3,75 kVrms) cruzando la barrera galvánica de ≥2,5 mm del termopar EGT.'],
+  U7:  ['TI ADS1115IDGSR', 'C37593', 'ADC de 16 bits I2C para lectura de precisión de sonda de temperatura de agua (NTC / PT100).'],
+  U8:  ['TI BQ24075RGTR', 'C15464', 'Cargador LiPo 1S 1,5 A con arquitectura Power-Path y monitorización térmica NTC (pin 2 de J5).'],
+  U9:  ['MAX17048G+T10', 'C2682616', 'Fuel-Gauge I2C ModelGauge para porcentaje real de batería en pantalla y app móvil.'],
+  U10: ['TI TPS63020DSJR', 'C15483', 'Convertidor Buck-Boost 3,3 V / 3 A de alta eficiencia (~92 %) que aprovecha la LiPo desde 4,2 V hasta 3,0 V.'],
+  U12: ['Winbond W25Q256JVEIQ', 'C179173', 'Memoria Flash NOR QSPI de 32 MB (256 Mbit): almacena cientos de horas de telemetría a 25 Hz (~1000+ vueltas).'],
+  PS1: ['Mornsun B0303XT-1WR3', 'C22388256', 'Convertidor DC-DC aislado 3,3 V → 3,3 V (1500 VDC) para alimentar la isla galvánica del sensor de escape EGT.'],
+  J4:  ['HRO TYPE-C-31-M-12', 'C165948', 'Conector USB-C 16 pines reversible (carga 5 V + programación/debug nativo USB-Serial/JTAG del ESP32-S3).'],
+  J6:  ['Jushuo AFD01-S25FCC-00', 'C18198547', 'Conector FPC ZIF 25 pines paso 0,5 mm para el cable plano de la LCD, con 36 mm libres delante de la boca.'],
+  J5:  ['JST S3B-PH-SM4-TB', 'C265101', 'Conector de batería LiPo 3 pines paso 2,0 mm (Pin 1: VBAT+, Pin 2: NTC 10k, Pin 3: GND).'],
+  TP_DBG: ['Header Debug 6P (DNP)', 'DNP', '6 taladros 2,54 mm despejados sobre LED2 (3V3, TX0, RX0, GND, EN, GPIO0/BOOT) como consola serie de respaldo.'],
+};
+
+// ============================================================================
+// 2. SCENE, RENDERER, LIGHTS & CONTROLS
+// ============================================================================
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 1400);
+camera.position.set(145, 115, 165);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.minDistance = 45;
+controls.maxDistance = 480;
+controls.target.set(0, 0, 0);
+
+// Studio 3-point + subtle hemisphere lighting for dark PA12 & metallic ENIG pop
+const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.05);
+scene.add(hemi);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.05);
+keyLight.position.set(120, 180, 140);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 20;
+keyLight.shadow.camera.far = 500;
+const d = 140;
+keyLight.shadow.camera.left = -d; keyLight.shadow.camera.right = d;
+keyLight.shadow.camera.top = d; keyLight.shadow.camera.bottom = -d;
+keyLight.shadow.bias = -0.0005;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0x88ccff, 0.95);
+fillLight.position.set(-140, 70, -100);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0x00d285, 0.55);
+rimLight.position.set(0, -140, -110);
+scene.add(rimLight);
+
+// Subtle engineering grid far below
+const grid = new THREE.GridHelper(340, 34, 0x263248, 0x151c29);
+grid.position.y = -95;
+scene.add(grid);
+
+// Root container rotated so CAD Z (0..36mm) maps vertically UP (+Y in Three.js)
+// CAD (X, Y, Z) -> Three.js (X, Z - 18, -Y)
+const assemblyRoot = new THREE.Group();
+assemblyRoot.rotation.x = -Math.PI / 2;
+assemblyRoot.position.set(0, -18, 0);
+scene.add(assemblyRoot);
+
+// ============================================================================
+// 3. PROCEDURAL SUB-ASSEMBLIES & REAL CAD LOADING
+// ============================================================================
+const groups = {};        // partId -> THREE.Group (animated along CAD Z)
+const pickables = [];     // clickable meshes with userData.partId / userData.icRef
+const shellMaterials = []; // front & rear PA12 mats for X-Ray toggle
+const ledMeshes = [];     // 7x SK6812 emissive LED meshes
+const guideLines = [];    // vertical alignment guides shown during explosion
+
+function registerGroup(partId) {
+  const g = new THREE.Group();
+  g.userData.partId = partId;
+  g.userData.baseZ = 0;
+  g.userData.explodeZ = PART_CATALOG[partId].explodeZ;
+  assemblyRoot.add(g);
+  groups[partId] = g;
+  return g;
+}
+
+function tagPickable(obj, partId, icRef = null) {
+  obj.traverse((child) => {
+    if (child.isMesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+      child.userData.partId = partId;
+      if (icRef) child.userData.icRef = icRef;
+      pickables.push(child);
+    }
+  });
+}
+
+// Helper: rounded rectangle THREE.Shape
+function makeRoundedRectShape(w, h, r) {
+  const s = new THREE.Shape();
+  const hw = w / 2, hh = h / 2;
+  s.moveTo(-hw + r, -hh);
+  s.lineTo(hw - r, -hh);
+  s.quadraticCurveTo(hw, -hh, hw, -hh + r);
+  s.lineTo(hw, hh - r);
+  s.quadraticCurveTo(hw, hh, hw - r, hh);
+  s.lineTo(-hw + r, hh);
+  s.quadraticCurveTo(-hw, hh, -hw, hh - r);
+  s.lineTo(-hw, -hh + r);
+  s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+  return s;
+}
+
+// Helper: live kart telemetry LCD canvas texture
+function createLcdCanvasTexture() {
+  const c = document.createElement('canvas');
+  c.width = 480; c.height = 320;
+  const ctx = c.getContext('2d');
+
+  // Classic crisp FSTN transflective silver-green background
+  const grad = ctx.createLinearGradient(0, 0, 480, 320);
+  grad.addColorStop(0, '#c8d6c4');
+  grad.addColorStop(1, '#aebea9');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 480, 320);
+
+  // Subtle pixel grid
+  ctx.strokeStyle = 'rgba(20,35,24,0.06)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < 480; x += 6) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 320); ctx.stroke(); }
+
+  ctx.fillStyle = '#121d16';
+  // Top status bar
+  ctx.fillRect(0, 0, 480, 34);
+  ctx.fillStyle = '#c8d6c4';
+  ctx.font = 'bold 16px monospace';
+  ctx.fillText('GPS 25Hz · 14 SAT', 12, 23);
+  ctx.fillText('LAP 08', 225, 23);
+  ctx.fillText('BAT 94%', 392, 23);
+
+  // RPM Bar
+  ctx.fillStyle = '#121d16';
+  ctx.font = 'bold 14px monospace';
+  ctx.fillText('RPM', 14, 58);
+  for (let i = 0; i < 24; i++) {
+    ctx.fillStyle = i < 20 ? '#121d16' : 'rgba(18,29,22,0.18)';
+    const bh = 12 + i * 0.7;
+    ctx.fillRect(54 + i * 17, 66 - bh, 12, bh);
+  }
+  ctx.fillStyle = '#121d16';
+  ctx.font = 'bold 26px monospace';
+  ctx.fillText('14,250', 368, 96);
+
+  // Main Lap Time
+  ctx.font = 'bold 82px monospace';
+  ctx.fillText('0:48.32', 16, 178);
+
+  // Predictive Delta pill
+  ctx.fillRect(16, 194, 175, 40);
+  ctx.fillStyle = '#c8d6c4';
+  ctx.font = 'bold 26px monospace';
+  ctx.fillText('Δ -0.24s', 30, 223);
+
+  ctx.fillStyle = '#121d16';
+  ctx.font = 'bold 20px monospace';
+  ctx.fillText('BEST 0:48.56', 214, 222);
+
+  // Bottom Telemetry Row (EGT / H2O / SPD)
+  ctx.strokeStyle = '#121d16';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(10, 248); ctx.lineTo(470, 248); ctx.stroke();
+
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('EGT ESCAPE (ISO)', 18, 268);
+  ctx.fillText('AGUA H2O', 202, 268);
+  ctx.fillText('VELOCIDAD', 345, 268);
+
+  ctx.font = 'bold 34px monospace';
+  ctx.fillText('612°C', 18, 305);
+  ctx.fillText('54°C', 202, 305);
+  ctx.fillText('118', 345, 305);
+  ctx.font = 'bold 16px monospace';
+  ctx.fillText('km/h', 415, 305);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+// Build LCD 2.9" + FPC Ribbon Cable (exact CAD Z = 27.2 .. 31.6 mm, center (0, -6))
+function buildLcdAssembly() {
+  const g = registerGroup('lcd');
+  const lcdZ = 27.2; // PCB_TOP (26.8) + 0.4 mm foam
+  const cx = 0, cy = -6.0;
+
+  // Metallic reflector frame (85.0 x 62.8 x 4.4 mm)
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(85.0, 62.8, 4.0),
+    new THREE.MeshStandardMaterial({ color: 0xdfe4ea, metalness: 0.45, roughness: 0.35 })
+  );
+  frame.position.set(cx, cy, lcdZ + 2.0);
+  g.add(frame);
+
+  // Black inner bezel + active transflective glass
+  const bezel = new THREE.Mesh(
+    new THREE.BoxGeometry(82.4, 59.0, 0.45),
+    new THREE.MeshStandardMaterial({ color: 0x161a20, roughness: 0.55 })
+  );
+  bezel.position.set(cx, cy, lcdZ + 4.15);
+  g.add(bezel);
+
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(78.0, 52.0),
+    new THREE.MeshStandardMaterial({
+      map: createLcdCanvasTexture(),
+      roughness: 0.25,
+      metalness: 0.05,
+    })
+  );
+  screen.position.set(cx, cy, lcdZ + 4.42);
+  g.add(screen);
+
+  // Copper/Kapton 25-pin FPC ribbon wrapping gently toward J6 (-8, -1.0 on B.Cu)
+  const fpcMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4, metalness: 0.35, side: THREE.DoubleSide });
+  const fpcTop = new THREE.Mesh(new THREE.BoxGeometry(13.0, 14.0, 0.25), fpcMat);
+  fpcTop.position.set(-8.0, -32.0, lcdZ + 0.15);
+  g.add(fpcTop);
+
+  // Thin foam tape underneath
+  const foam = new THREE.Mesh(
+    new THREE.BoxGeometry(80.0, 58.0, 0.38),
+    new THREE.MeshStandardMaterial({ color: 0x1e242c, roughness: 0.9 })
+  );
+  foam.position.set(cx, cy, lcdZ - 0.18);
+  g.add(foam);
+
+  tagPickable(g, 'lcd');
+}
+
+// Build PCB 4-Layer ENIG with REAL KiCad 8 textures + all 141 SMD 3D components!
+function buildPcbAssembly(topTex, botTex, components) {
+  const g = registerGroup('pcb');
+  const pcbZBot = 25.2, pcbH = 1.6, pcbZTop = 26.8;
+
+  // FR4 PCB substrate with rounded 4 mm corners & 6 mounting holes
+  const shape = makeRoundedRectShape(134.0, 82.0, 4.0);
+  const holes = [[-61.5, 35.5], [61.5, 35.5], [-61.5, -35.5], [-18.0, -35.5], [18.0, -35.5], [61.5, -35.5]];
+  for (const [hx, hy] of holes) {
+    const p = new THREE.Path();
+    p.absarc(hx, hy, 1.5, 0, Math.PI * 2, true);
+    shape.holes.push(p);
+  }
+  const pcbGeo = new THREE.ExtrudeGeometry(shape, { depth: pcbH, bevelEnabled: false, curveSegments: 16 });
+  const pcbEdgeMat = new THREE.MeshStandardMaterial({ color: 0x204d2f, roughness: 0.65, metalness: 0.08 });
+  const pcbBody = new THREE.Mesh(pcbGeo, pcbEdgeMat);
+  pcbBody.position.z = pcbZBot;
+  g.add(pcbBody);
+
+  // High-res Top (F.Cu) & Bottom (B.Cu) real ENIG copper+silkscreen planes
+  topTex.colorSpace = THREE.SRGBColorSpace;
+  botTex.colorSpace = THREE.SRGBColorSpace;
+  topTex.anisotropy = 8;
+  botTex.anisotropy = 8;
+
+  // Clip rounded corners neatly using a ShapeGeometry with exact 0..1 UVs
+  function makePcbFaceGeo() {
+    const faceShape = makeRoundedRectShape(134.0, 82.0, 4.0);
+    for (const [hx, hy] of holes) {
+      const p = new THREE.Path();
+      p.absarc(hx, hy, 1.5, 0, Math.PI * 2, true);
+      faceShape.holes.push(p);
+    }
+    const geo = new THREE.ShapeGeometry(faceShape, 16);
+    const pos = geo.attributes.position;
+    const uvs = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      uvs[i * 2] = (pos.getX(i) + 67.0) / 134.0;
+      uvs[i * 2 + 1] = (pos.getY(i) + 41.0) / 82.0;
+    }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    return geo;
+  }
+
+  const topFace = new THREE.Mesh(
+    makePcbFaceGeo(),
+    new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.38, metalness: 0.18 })
+  );
+  topFace.position.z = pcbZTop + 0.02;
+  g.add(topFace);
+
+  const botFace = new THREE.Mesh(
+    makePcbFaceGeo(),
+    new THREE.MeshStandardMaterial({ map: botTex, roughness: 0.38, metalness: 0.18 })
+  );
+  botFace.rotation.y = Math.PI;
+  botFace.position.z = pcbZBot - 0.02;
+  g.add(botFace);
+
+  tagPickable(pcbBody, 'pcb');
+  tagPickable(topFace, 'pcb');
+  tagPickable(botFace, 'pcb');
+
+  // Shared materials for realistic SMD components
+  const matIcDark   = new THREE.MeshStandardMaterial({ color: 0x1a1e24, roughness: 0.45, metalness: 0.15 });
+  const matShield   = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+  const matCeramic  = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35, metalness: 0.05 });
+  const matJst      = new THREE.MeshStandardMaterial({ color: 0xf5f0dc, roughness: 0.55, metalness: 0.02 });
+  const matCap      = new THREE.MeshStandardMaterial({ color: 0xa67c52, roughness: 0.4, metalness: 0.25 });
+  const matRes      = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.2 });
+  const matSteel    = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.22, metalness: 0.9 });
+  const matGold     = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.25, metalness: 0.88 });
+
+  // Place ALL 142 real SMD footprints in 3D at exact CAD coordinates!
+  for (const c of components) {
+    if (c.ref === 'TP_DBG') continue; // DNP header (already visible on texture!)
+    const isTop = c.side === 'top';
+    const dir = isTop ? 1 : -1;
+    const zSurf = isTop ? pcbZTop : pcbZBot;
+    const cg = new THREE.Group();
+    cg.position.set(c.x, c.y, zSurf);
+    if (c.rot) cg.rotation.z = THREE.MathUtils.degToRad(isTop ? c.rot : -c.rot);
+
+    const ref = c.ref;
+    if (ref === 'U1') {
+      // ESP32-S3-WROOM-1: dark PCB base (18x25.5x0.8) + silver RF shield (18x18x2.3) + gold antenna trace
+      const base = new THREE.Mesh(new THREE.BoxGeometry(18.0, 25.5, 0.8), matIcDark);
+      base.position.z = dir * 0.4;
+      cg.add(base);
+      const shield = new THREE.Mesh(new THREE.BoxGeometry(17.4, 17.6, 2.4), matShield);
+      shield.position.set(0, -3.5, dir * 1.9);
+      cg.add(shield);
+      const ant = new THREE.Mesh(new THREE.BoxGeometry(14.5, 4.8, 0.12), matGold);
+      ant.position.set(0, 9.2, dir * 0.86);
+      cg.add(ant);
+    } else if (ref === 'U2') {
+      // u-blox MAX-M10S white ceramic shield
+      const body = new THREE.Mesh(new THREE.BoxGeometry(9.7, 10.1, 2.4), matCeramic);
+      body.position.z = dir * 1.2;
+      cg.add(body);
+    } else if (ref === 'PS1') {
+      // Mornsun B0303XT-1WR3 isolated DC-DC converter
+      const body = new THREE.Mesh(new THREE.BoxGeometry(13.2, 8.5, 7.2), matIcDark);
+      body.position.z = dir * 3.6;
+      cg.add(body);
+    } else if (ref === 'J4') {
+      // HRO TYPE-C-31-M-12 brushed stainless USB-C shell
+      const shell = new THREE.Mesh(new THREE.BoxGeometry(8.94, 7.3, 3.16), matSteel);
+      shell.position.z = dir * 1.58;
+      cg.add(shell);
+      const mouth = new THREE.Mesh(new THREE.BoxGeometry(8.1, 0.4, 2.3), matIcDark);
+      mouth.position.set(0, -3.65, dir * 1.58);
+      cg.add(mouth);
+    } else if (ref === 'J6') {
+      // 25-pin FPC ZIF connector (beige body + black flip-lock facing -Y)
+      const beige = new THREE.Mesh(new THREE.BoxGeometry(17.6, 4.2, 1.9), matJst);
+      beige.position.set(0, 0.6, dir * 0.95);
+      cg.add(beige);
+      const latch = new THREE.Mesh(new THREE.BoxGeometry(16.2, 1.8, 2.0), matIcDark);
+      latch.position.set(0, -2.0, dir * 1.0);
+      cg.add(latch);
+    } else if (ref === 'J5') {
+      // JST PH 3-pin battery connector
+      const body = new THREE.Mesh(new THREE.BoxGeometry(7.9, 6.0, 4.5), matJst);
+      body.position.z = dir * 2.25;
+      cg.add(body);
+    } else if (ref === 'J2A' || ref === 'J2B' || ref === 'J3_INT') {
+      // JST GH 2p/3p vertical connectors
+      const w = ref === 'J3_INT' ? 5.75 : 4.5;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, 4.2, 4.2), matJst);
+      body.position.z = dir * 2.1;
+      cg.add(body);
+    } else if (ref === 'J1') {
+      // U.FL coaxial connector
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 0.6), matJst);
+      base.position.z = dir * 0.3;
+      cg.add(base);
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.9, 16), matGold);
+      cyl.rotation.x = Math.PI / 2;
+      cyl.position.z = dir * 0.9;
+      cg.add(cyl);
+    } else if (ref.startsWith('LED')) {
+      // SK6812 5050 RGB LED with glowing emissive lens!
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(5.0, 5.0, 1.5), matCeramic);
+      housing.position.z = dir * 0.75;
+      cg.add(housing);
+      const lensMat = new THREE.MeshStandardMaterial({
+        color: 0x00ff88, emissive: 0x00ff88, emissiveIntensity: 1.8, roughness: 0.2
+      });
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.3, 20), lensMat);
+      lens.rotation.x = Math.PI / 2;
+      lens.position.z = dir * 1.55;
+      lens.userData.ledName = ref;
+      ledMeshes.push(lens);
+      cg.add(lens);
+    } else if (ref.startsWith('SW')) {
+      // XKB TS-1187A-B-A-B (5.1 x 5.1 x 1.5 mm)
+      const body = new THREE.Mesh(new THREE.BoxGeometry(5.1, 5.1, 1.1), matCeramic);
+      body.position.z = dir * 0.55;
+      cg.add(body);
+      const dome = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.45, 18), matGold);
+      dome.rotation.x = Math.PI / 2;
+      dome.position.z = dir * 1.3;
+      cg.add(dome);
+    } else if (ref === 'L1') {
+      // Power inductor 4x4x2mm
+      const ind = new THREE.Mesh(new THREE.BoxGeometry(4.0, 4.0, 2.0), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.6 }));
+      ind.position.z = dir * 1.0;
+      cg.add(ind);
+    } else if (ref.startsWith('U') || ref.startsWith('Q') || ref.startsWith('D')) {
+      const h = ref.startsWith('D1') || ref.startsWith('D6') ? 2.1 : (ref.startsWith('U5') || ref.startsWith('U6') ? 1.4 : 0.95);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(Math.max(1.4, c.w - 0.6), Math.max(1.2, c.h - 0.6), h), matIcDark);
+      body.position.z = dir * (h / 2);
+      cg.add(body);
+    } else {
+      // 0603 / 0805 passive R / C / L_BT
+      const isCap = ref.startsWith('C');
+      const h = c.w > 2.3 ? 0.85 : 0.65;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(c.w * 0.72, c.h * 0.68, h), isCap ? matCap : matRes);
+      body.position.z = dir * (h / 2);
+      cg.add(body);
+    }
+
+    tagPickable(cg, 'pcb', IC_DETAILS[ref] ? ref : null);
+    g.add(cg);
+  }
+}
+
+// Build IP67 Silicone O-Ring sitting in the rear cover groove (Z = 19.1 mm)
+function buildORing() {
+  const g = registerGroup('oring');
+  const hw = (144.0 - 6.0) / 2, hh = (92.0 - 6.0) / 2, r = 6.2;
+  const pts = [];
+  const segs = 12;
+  const corners = [
+    [hw - r, hh - r, 0, Math.PI / 2],
+    [-hw + r, hh - r, Math.PI / 2, Math.PI],
+    [-hw + r, -hh + r, Math.PI, Math.PI * 1.5],
+    [hw - r, -hh + r, Math.PI * 1.5, Math.PI * 2],
+  ];
+  for (const [cx, cy, a0, a1] of corners) {
+    for (let i = 0; i <= segs; i++) {
+      const a = a0 + (a1 - a0) * (i / segs);
+      pts.push(new THREE.Vector3(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 19.2));
+    }
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, true);
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 140, 1.0, 12, true),
+    new THREE.MeshStandardMaterial({ color: 0xe53935, roughness: 0.45, metalness: 0.05 })
+  );
+  g.add(tube);
+  tagPickable(g, 'oring');
+}
+
+// Build LiPo 103665 Battery Pack (65 x 36 x 10 mm) with 3-wire JST-PH cable
+function buildBattery() {
+  const g = registerGroup('battery');
+  const bx = 7.0, by = 14.0, bz = 3.7;
+
+  // Brushed silver LiPo pouch
+  const pouch = new THREE.Mesh(
+    new THREE.BoxGeometry(65.0, 36.0, 10.0),
+    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.72, roughness: 0.28 })
+  );
+  pouch.position.set(bx, by, bz + 5.0);
+  g.add(pouch);
+
+  // Amber Kapton PCM tape end
+  const kapton = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 35.6, 10.1),
+    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.15, transparent: true, opacity: 0.9 })
+  );
+  kapton.position.set(bx + 33.0, by, bz + 5.0);
+  g.add(kapton);
+
+  // Label decal on battery
+  const lc = document.createElement('canvas');
+  lc.width = 256; lc.height = 128;
+  const lctx = lc.getContext('2d');
+  lctx.fillStyle = '#d4dde8'; lctx.fillRect(0, 0, 256, 128);
+  lctx.fillStyle = '#1e293b'; lctx.font = 'bold 22px sans-serif';
+  lctx.fillText('LiPo 103665 · 3.7V', 20, 44);
+  lctx.font = 'bold 28px sans-serif';
+  lctx.fillText('3000 mAh · 11.1 Wh', 16, 82);
+  lctx.font = '14px monospace';
+  lctx.fillText('PCM + NTC 10k (3-WIRE)', 28, 110);
+  const ltex = new THREE.CanvasTexture(lc);
+  ltex.colorSpace = THREE.SRGBColorSpace;
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(54, 27), new THREE.MeshStandardMaterial({ map: ltex, roughness: 0.45 }));
+  label.position.set(bx - 2, by, bz + 10.05);
+  g.add(label);
+
+  // 3-wire harness (Red +, White NTC, Black -) going out towards J5 (+57.5, +24.5)
+  const wireColors = [0xef4444, 0xf8fafc, 0x1e293b];
+  wireColors.forEach((col, i) => {
+    const dy = (i - 1) * 1.4;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(bx + 34.0, by + 8.0 + dy, bz + 6.5),
+      new THREE.Vector3(bx + 44.0, by + 9.5 + dy, bz + 9.5),
+      new THREE.Vector3(54.5, 24.5 + dy, 21.0),
+    ]);
+    g.add(new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 18, 0.55, 8, false),
+      new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 })
+    ));
+  });
+
+  tagPickable(g, 'battery');
+}
+
+// Build Active Taoglas AP.25F.07.0078A GPS Patch (25 x 25 x 8 mm) + Coax U.FL
+function buildGpsPatch() {
+  const g = registerGroup('gps_patch');
+  const gx = -44.5, gy = 19.0, gz = 3.6;
+
+  // LNA PCB bottom shield
+  const lna = new THREE.Mesh(
+    new THREE.BoxGeometry(25.0, 25.0, 3.8),
+    new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.5, metalness: 0.2 })
+  );
+  lna.position.set(gx, gy, gz + 1.9);
+  g.add(lna);
+
+  // Beige ceramic 25x25x4mm patch
+  const ceramic = new THREE.Mesh(
+    new THREE.BoxGeometry(25.0, 25.0, 4.0),
+    new THREE.MeshStandardMaterial({ color: 0xd8c39e, roughness: 0.4, metalness: 0.05 })
+  );
+  ceramic.position.set(gx, gy, gz + 5.8);
+  g.add(ceramic);
+
+  // Silver top radiating electrode + center feed dot
+  const elec = new THREE.Mesh(
+    new THREE.BoxGeometry(20.5, 20.5, 0.15),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 })
+  );
+  elec.position.set(gx, gy, gz + 7.86);
+  g.add(elec);
+
+  // Thin black Ø1.13 mm coax pigtail towards J1 (-52.5, +22.0)
+  const coax = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(gx - 12.5, gy + 2.5, gz + 3.0),
+    new THREE.Vector3(gx - 15.5, gy + 3.0, gz + 9.0),
+    new THREE.Vector3(-52.5, 22.0, 22.0),
+  ]);
+  g.add(new THREE.Mesh(
+    new THREE.TubeGeometry(coax, 20, 0.55, 8, false),
+    new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 })
+  ));
+
+  tagPickable(g, 'gps_patch');
+}
+
+// Build 2x Rear IP67 Binder 712 Connectors + internal JST GH harnesses
+function buildBinders() {
+  const g = registerGroup('binders');
+  const metal = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.85, roughness: 0.25 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x374151, metalness: 0.6, roughness: 0.4 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.9, roughness: 0.2 });
+
+  const positions = [
+    { x: -46.0, y: -19.0, pins: 3, wireTarget: [-55.5, -10.0] },
+    { x: +46.0, y: -19.0, pins: 4, wireTarget: [+42.5, -19.0] },
+  ];
+
+  for (const b of positions) {
+    const bg = new THREE.Group();
+    bg.position.set(b.x, b.y, 0);
+
+    // Outer flange & knurled M9 barrel extending out the back (-Z)
+    const flange = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.2, 2.2, 24), metal);
+    flange.rotation.x = Math.PI / 2;
+    flange.position.z = -1.1;
+    bg.add(flange);
+
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 11.5, 24), metal);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.z = -7.0;
+    bg.add(barrel);
+
+    const ins = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 1.0, 20), darkMetal);
+    ins.rotation.x = Math.PI / 2;
+    ins.position.z = -12.4;
+    bg.add(ins);
+
+    // Internal threaded rear body + locking nut inside rear cover (+Z = 0..10.5)
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 10.0, 24), metal);
+    inner.rotation.x = Math.PI / 2;
+    inner.position.z = 5.0;
+    bg.add(inner);
+
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.4, 2.5, 6), metal);
+    nut.rotation.x = Math.PI / 2;
+    nut.position.z = 5.2;
+    bg.add(nut);
+
+    // Gold contact pins
+    for (let p = 0; p < b.pins; p++) {
+      const a = (p / b.pins) * Math.PI * 2;
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 3.5, 10), gold);
+      pin.rotation.x = Math.PI / 2;
+      pin.position.set(Math.cos(a) * 1.8, Math.sin(a) * 1.8, 11.2);
+      bg.add(pin);
+    }
+
+    // Short internal JST GH harness curving up to PCB B.Cu
+    const cols = [0xef4444, 0x38bdf8, 0xfacc15, 0x1e293b];
+    for (let p = 0; p < b.pins; p++) {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(b.x + (p - 1) * 1.1, b.y, 11.5),
+        new THREE.Vector3((b.x + b.wireTarget[0]) / 2 + (p - 1) * 1.2, (b.y + b.wireTarget[1]) / 2, 16.5),
+        new THREE.Vector3(b.wireTarget[0] + (p - 1) * 0.9, b.wireTarget[1], 21.5),
+      ]);
+      g.add(new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 16, 0.42, 6, false),
+        new THREE.MeshStandardMaterial({ color: cols[p % cols.length], roughness: 0.55 })
+      ));
+    }
+    g.add(bg);
+  }
+  tagPickable(g, 'binders');
+}
+
+// Build subtle vertical explosion alignment rails
+function buildGuideLines() {
+  const mat = new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 2.5, gapSize: 2.0, transparent: true, opacity: 0 });
+  for (const [hx, hy] of [[-61.5, 35.5], [61.5, 35.5], [-61.5, -35.5], [61.5, -35.5]]) {
+    const geo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(hx, hy, -68),
+      new THREE.Vector3(hx, hy, 95),
+    ]);
+    const line = new THREE.Line(geo, mat);
+    line.computeLineDistances();
+    assemblyRoot.add(line);
+    guideLines.push(line);
+  }
+}
+
+// ============================================================================
+// 4. LOAD ALL REAL CAD STLs & PCB TEXTURES ASYNCHRONOUSLY
+// ============================================================================
+const stlLoader = new STLLoader();
+const texLoader = new THREE.TextureLoader();
+
+const loadSTL = (url) => new Promise((res, rej) => stlLoader.load(url, res, undefined, rej));
+const loadTex = (url) => new Promise((res, rej) => texLoader.load(url, res, undefined, rej));
+
+async function initAssembly() {
+  const status = document.getElementById('loader-status');
+  try {
+    status.textContent = 'Cargando mallas STL OpenCASCADE (MJF PA12)…';
+    const [frontGeo, rearGeo, btnGeo, topTex, botTex, compsResp] = await Promise.all([
+      loadSTL('./assets/front_housing.stl'),
+      loadSTL('./assets/rear_cover.stl'),
+      loadSTL('./assets/button_single.stl'),
+      loadTex('./assets/pcb_top.png'),
+      loadTex('./assets/pcb_bot.png'),
+      fetch('./assets/pcb_components.json'),
+    ]);
+    const comps = await compsResp.json();
+    status.textContent = 'Ensamblando 141 componentes SMD y módulos internos…';
+
+    frontGeo.computeVertexNormals();
+    rearGeo.computeVertexNormals();
+    btnGeo.computeVertexNormals();
+
+    // 1. Front Housing (real PA12 MJF mesh)
+    const frontMat = new THREE.MeshStandardMaterial({
+      color: 0x262c36, roughness: 0.62, metalness: 0.08, side: THREE.DoubleSide
+    });
+    shellMaterials.push(frontMat);
+    const frontGroup = registerGroup('front_housing');
+    frontGroup.add(new THREE.Mesh(frontGeo, frontMat));
+    tagPickable(frontGroup, 'front_housing');
+
+    // 2. 4x Individual Glove Buttons (cloned from real PA12 single plunger STL)
+    const btnMat = new THREE.MeshStandardMaterial({
+      color: 0x3b4454, roughness: 0.48, metalness: 0.12
+    });
+    const btnsGroup = registerGroup('buttons');
+    const btnCoords = [[-54.5, 8.0], [-54.5, -20.0], [54.5, 8.0], [54.5, -20.0]];
+    for (const [bx, by] of btnCoords) {
+      const bm = new THREE.Mesh(btnGeo, btnMat.clone());
+      bm.position.set(bx, by, 0);
+      btnsGroup.add(bm);
+    }
+    tagPickable(btnsGroup, 'buttons');
+
+    // 3. LCD + FPC
+    buildLcdAssembly();
+
+    // 4. Real 4-Layer PCB + 141 SMD 3D parts
+    buildPcbAssembly(topTex, botTex, comps);
+
+    // 5. Silicone O-Ring
+    buildORing();
+
+    // 6. LiPo 103665 Battery
+    buildBattery();
+
+    // 7. Active Taoglas GPS Patch
+    buildGpsPatch();
+
+    // 8. 2x Binder 712 + JST GH harnesses
+    buildBinders();
+
+    // 9. Rear Cover (real PA12 MJF mesh with integral helical M8x1.25 blind thread!)
+    const rearMat = new THREE.MeshStandardMaterial({
+      color: 0x1f252e, roughness: 0.65, metalness: 0.08, side: THREE.DoubleSide
+    });
+    shellMaterials.push(rearMat);
+    const rearGroup = registerGroup('rear_cover');
+    rearGroup.add(new THREE.Mesh(rearGeo, rearMat));
+    tagPickable(rearGroup, 'rear_cover');
+
+    buildGuideLines();
+    buildSidebar();
+    setCameraPreset('iso', true);
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('explode')) {
+      const ev = THREE.MathUtils.clamp(parseFloat(params.get('explode')) || 1, 0, 1);
+      setExplode(ev);
+      currentExplode = ev;
+      for (const g of Object.values(groups)) g.position.z = g.userData.baseZ + g.userData.explodeZ * currentExplode;
+      for (const l of guideLines) l.material.opacity = currentExplode * 0.32;
+    }
+
+    document.getElementById('loader').classList.add('hidden');
+  } catch (err) {
+    console.error(err);
+    status.textContent = 'Error cargando assets 3D: ' + err.message;
+  }
+}
+
+// ============================================================================
+// 5. INTERACTION: EXPLODE, RAYCAST CLICK, ISOLATE, X-RAY, CAMERA PRESETS
+// ============================================================================
+let targetExplode = 0;
+let currentExplode = 0;
+let selectedPartId = null;
+let isolatedPartId = null;
+let xrayEnabled = false;
+let ledsEnabled = true;
+
+// Smooth camera tween
+let camTween = null;
+function flyCameraTo(pos, target) {
+  camTween = {
+    t: 0,
+    p0: camera.position.clone(),
+    p1: pos.clone(),
+    t0: controls.target.clone(),
+    t1: target.clone(),
+  };
+}
+
+function setCameraPreset(mode, instant = false) {
+  const presets = {
+    iso:   [new THREE.Vector3(170, 128, 198), new THREE.Vector3(0, -4, 0)],
+    front: [new THREE.Vector3(0, 230, 18),    new THREE.Vector3(0, 0, 0)],
+    rear:  [new THREE.Vector3(0, -235, -18),  new THREE.Vector3(0, -10, 0)],
+    pcb:   [new THREE.Vector3(18, -175, 35),  new THREE.Vector3(0, 4, 0)],
+    side:  [new THREE.Vector3(235, 18, 0),    new THREE.Vector3(0, -4, 0)],
+  };
+  const [p, t] = presets[mode] || presets.iso;
+  if (instant) {
+    camera.position.copy(p);
+    controls.target.copy(t);
+    controls.update();
+  } else {
+    flyCameraTo(p, t);
+  }
+}
+
+// Sidebar Tree
+function buildSidebar() {
+  const list = document.getElementById('part-list');
+  list.innerHTML = '';
+  const order = ['buttons', 'front_housing', 'lcd', 'pcb', 'oring', 'battery', 'gps_patch', 'binders', 'rear_cover'];
+
+  for (const id of order) {
+    const info = PART_CATALOG[id];
+    const row = document.createElement('div');
+    row.className = 'part-item';
+    row.dataset.id = id;
+    row.innerHTML = `
+      <span class="part-swatch" style="background:${info.swatch}"></span>
+      <div class="part-meta">
+        <div class="part-name">${info.name}</div>
+        <div class="part-sub">${info.sub}</div>
+      </div>
+      <button class="eye-btn" title="Mostrar / Ocultar capa">👁</button>
+    `;
+    row.addEventListener('click', (e) => {
+      if (e.target.classList.contains('eye-btn')) {
+        const g = groups[id];
+        g.visible = !g.visible;
+        e.target.classList.toggle('off', !g.visible);
+        return;
+      }
+      selectPart(id, null, true);
+    });
+    list.appendChild(row);
+  }
+
+  // Quick shortcuts to key PCB ICs
+  const sep = document.createElement('div');
+  sep.className = 'section-sep';
+  sep.textContent = 'Integrados Clave (PCB)';
+  list.appendChild(sep);
+
+  for (const ref of ['U1', 'U2', 'U5', 'U6', 'PS1', 'U8', 'U10', 'U12', 'J4', 'J6']) {
+    const [title, lcsc] = IC_DETAILS[ref];
+    const row = document.createElement('div');
+    row.className = 'part-item';
+    row.dataset.ic = ref;
+    row.innerHTML = `
+      <span class="part-swatch" style="background:#eab308"></span>
+      <div class="part-meta">
+        <div class="part-name">${ref} · ${title}</div>
+        <div class="part-sub">LCSC ${lcsc} · Cara B.Cu</div>
+      </div>
+    `;
+    row.addEventListener('click', () => {
+      if (targetExplode < 0.5) setExplode(0.85);
+      selectPart('pcb', ref, false);
+      setCameraPreset('pcb');
+    });
+    list.appendChild(row);
+  }
+}
+
+function updateInspector(partId, icRef = null) {
+  const insp = document.getElementById('inspector');
+  if (!partId) {
+    insp.classList.add('empty');
+    return;
+  }
+  const info = PART_CATALOG[partId];
+  insp.classList.remove('empty');
+
+  const tagEl = document.getElementById('insp-tag');
+  const titleEl = document.getElementById('insp-title');
+  const descEl = document.getElementById('insp-desc');
+  const specsEl = document.getElementById('insp-specs');
+
+  if (icRef && IC_DETAILS[icRef]) {
+    const [mpn, lcsc, desc] = IC_DETAILS[icRef];
+    tagEl.textContent = `JLCPCB PCBA · ${icRef}`;
+    tagEl.className = 'insp-tag tag-jlcpcb';
+    titleEl.textContent = `${icRef} — ${mpn}`;
+    descEl.textContent = desc;
+    specsEl.innerHTML = [
+      ['Designador PCB', icRef],
+      ['Código LCSC', lcsc],
+      ['Capa montaje', 'Cara Inferior (B.Cu)'],
+      ['Subensamblaje', 'PCB 4 Capas ENIG (134 × 82 mm)'],
+    ].map(([k, v]) => `<div class="spec-row"><span class="spec-k">${k}</span><span class="spec-v">${v}</span></div>`).join('');
+  } else {
+    tagEl.textContent = info.tag;
+    tagEl.className = `insp-tag ${info.tagClass}`;
+    titleEl.textContent = info.name;
+    descEl.textContent = info.desc;
+    specsEl.innerHTML = info.specs
+      .map(([k, v]) => `<div class="spec-row"><span class="spec-k">${k}</span><span class="spec-v">${v}</span></div>`)
+      .join('');
+  }
+
+  document.getElementById('btn-isolate-part').classList.toggle('active', isolatedPartId === partId);
+}
+
+function selectPart(partId, icRef = null, focusCam = false) {
+  selectedPartId = partId;
+  document.querySelectorAll('.part-item').forEach((el) => {
+    const match = icRef ? el.dataset.ic === icRef : el.dataset.id === partId;
+    el.classList.toggle('active', match);
+  });
+  updateInspector(partId, icRef);
+
+  // Subtle emissive highlight on selected group
+  for (const [id, g] of Object.entries(groups)) {
+    const isSel = id === partId;
+    g.traverse((ch) => {
+      if (ch.isMesh && ch.material && 'emissive' in ch.material && !ch.userData.ledName) {
+        if (!ch.userData._origEmissive) ch.userData._origEmissive = ch.material.emissive.clone();
+        ch.material.emissive.copy(isSel ? new THREE.Color(0x0b3b29) : ch.userData._origEmissive);
+      }
+    });
+  }
+
+  if (focusCam && groups[partId]) {
+    const box = new THREE.Box3().setFromObject(groups[partId]);
+    const center = box.getCenter(new THREE.Vector3());
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    const dist = Math.max(95, box.getSize(new THREE.Vector3()).length() * 1.15);
+    flyCameraTo(center.clone().addScaledVector(dir, dist), center);
+  }
+}
+
+function setExplode(val) {
+  targetExplode = THREE.MathUtils.clamp(val, 0, 1);
+  const pct = Math.round(targetExplode * 100);
+  document.getElementById('explode-slider').value = pct;
+  document.getElementById('explode-val').textContent = `${pct}%`;
+  const btn = document.getElementById('btn-explode');
+  btn.textContent = targetExplode > 0.1 ? '🧩 Ensamblar' : '💥 Explotar';
+}
+
+function toggleIsolate(partId) {
+  isolatedPartId = (isolatedPartId === partId) ? null : partId;
+  for (const [id, g] of Object.entries(groups)) {
+    g.visible = !isolatedPartId || id === isolatedPartId;
+    const row = document.querySelector(`.part-item[data-id="${id}"] .eye-btn`);
+    if (row) row.classList.toggle('off', !g.visible);
+  }
+  document.getElementById('btn-isolate-part').classList.toggle('active', !!isolatedPartId);
+}
+
+// Raycaster (hover tooltip + click to inspect + double-click to explode)
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const tooltip = document.getElementById('tooltip');
+let downPos = { x: 0, y: 0 };
+
+function hitTest(clientX, clientY) {
+  pointer.x = (clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const vis = pickables.filter((m) => {
+    let p = m;
+    while (p) { if (!p.visible) return false; p = p.parent; }
+    return true;
+  });
+  const hits = raycaster.intersectObjects(vis, false);
+  return hits.length ? hits[0].object : null;
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  downPos = { x: e.clientX, y: e.clientY };
+  camTween = null; // user takes control immediately
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  const hit = hitTest(e.clientX, e.clientY);
+  if (hit && hit.userData.partId) {
+    const ic = hit.userData.icRef;
+    const label = ic ? `${ic} · ${IC_DETAILS[ic][0]}` : PART_CATALOG[hit.userData.partId].name;
+    tooltip.textContent = label;
+    tooltip.style.left = `${e.clientX + 14}px`;
+    tooltip.style.top = `${e.clientY + 14}px`;
+    tooltip.style.opacity = '1';
+    wrap.style.cursor = 'pointer';
+  } else {
+    tooltip.style.opacity = '0';
+    wrap.style.cursor = 'grab';
+  }
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return; // dragged orbit
+  const hit = hitTest(e.clientX, e.clientY);
+  if (hit && hit.userData.partId) {
+    selectPart(hit.userData.partId, hit.userData.icRef || null, false);
+  }
+});
+
+renderer.domElement.addEventListener('dblclick', () => {
+  setExplode(targetExplode > 0.2 ? 0 : 1);
+});
+
+// UI Wiring
+document.getElementById('btn-explode').addEventListener('click', () => {
+  setExplode(targetExplode > 0.2 ? 0 : 1);
+});
+document.getElementById('explode-slider').addEventListener('input', (e) => {
+  setExplode(Number(e.target.value) / 100);
+});
+document.getElementById('btn-xray').addEventListener('click', (e) => {
+  xrayEnabled = !xrayEnabled;
+  e.currentTarget.classList.toggle('active', xrayEnabled);
+  for (const m of shellMaterials) {
+    m.transparent = xrayEnabled;
+    m.opacity = xrayEnabled ? 0.28 : 1.0;
+    m.depthWrite = !xrayEnabled;
+    m.needsUpdate = true;
+  }
+});
+document.getElementById('btn-leds').addEventListener('click', (e) => {
+  ledsEnabled = !ledsEnabled;
+  e.currentTarget.classList.toggle('active', ledsEnabled);
+});
+document.querySelectorAll('.cam-btn').forEach((btn) => {
+  btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+});
+document.getElementById('insp-close').addEventListener('click', () => {
+  if (isolatedPartId) toggleIsolate(isolatedPartId);
+  selectPart(null);
+});
+document.getElementById('btn-focus-part').addEventListener('click', () => {
+  if (selectedPartId) selectPart(selectedPartId, null, true);
+});
+document.getElementById('btn-isolate-part').addEventListener('click', () => {
+  if (selectedPartId) toggleIsolate(selectedPartId);
+});
+document.getElementById('toggle-sidebar').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); setExplode(targetExplode > 0.2 ? 0 : 1); }
+  if (e.code === 'Escape') { if (isolatedPartId) toggleIsolate(isolatedPartId); selectPart(null); }
+});
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================================
+// 6. RENDER LOOP (Spring Explosion + Camera Glide + Shift-Light RPM Demo)
+// ============================================================================
+const clock = new THREE.Clock();
+const shiftOrder = ['LED1', 'LED2', 'LED3', 'LED4', 'LED5'];
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getElapsedTime();
+
+  // Smoothly interpolate explosion factor
+  if (Math.abs(currentExplode - targetExplode) > 0.0005) {
+    currentExplode += (targetExplode - currentExplode) * Math.min(1, dt * 7.5);
+    for (const g of Object.values(groups)) {
+      g.position.z = g.userData.baseZ + g.userData.explodeZ * currentExplode;
+    }
+    for (const l of guideLines) {
+      l.material.opacity = currentExplode * 0.32;
+    }
+  }
+
+  // Smooth camera preset glide
+  if (camTween) {
+    camTween.t = Math.min(1, camTween.t + dt * 2.2);
+    const k = 1 - Math.pow(1 - camTween.t, 3);
+    camera.position.lerpVectors(camTween.p0, camTween.p1, k);
+    controls.target.lerpVectors(camTween.t0, camTween.t1, k);
+    if (camTween.t >= 1) camTween = null;
+  }
+
+  // Realistic kart shift-light RPM animation on LED1..LED7
+  if (ledMeshes.length) {
+    const rpmPhase = (elapsed * 0.65) % 1.25; // 0..1 ramp + shift flash
+    for (const m of ledMeshes) {
+      const name = m.userData.ledName;
+      if (!ledsEnabled) {
+        m.material.emissiveIntensity = 0.05;
+        m.material.color.setHex(0x334155);
+        continue;
+      }
+      if (name === 'LED6' || name === 'LED7') {
+        // Side alarm LEDs: gentle heartbeat amber/cyan when normal, flash red at redline
+        const redline = rpmPhase > 1.0 && Math.floor(elapsed * 14) % 2 === 0;
+        m.material.color.setHex(redline ? 0xff2e43 : 0x0ea5e9);
+        m.material.emissive.setHex(redline ? 0xff2e43 : 0x0ea5e9);
+        m.material.emissiveIntensity = redline ? 3.2 : 0.45;
+      } else {
+        const idx = shiftOrder.indexOf(name);
+        const lit = rpmPhase > (idx + 0.3) * 0.18;
+        const flash = rpmPhase > 1.0 && Math.floor(elapsed * 14) % 2 === 0;
+        const col = idx < 2 ? 0x00e676 : (idx < 4 ? 0xffc400 : 0xff1744);
+        m.material.color.setHex(lit ? col : 0x1e293b);
+        m.material.emissive.setHex(lit ? col : 0x000000);
+        m.material.emissiveIntensity = flash ? 3.5 : (lit ? 2.1 : 0.0);
+      }
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+initAssembly();
+animate();
