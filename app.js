@@ -62,7 +62,7 @@ if (ACTIVE_VER === 'v15') {
     rearMesh: './assets/v14/rear_cover.stl',
     brandTitle: 'KART DATA LOGGER v1.5 SLIM — Visor 3D',
     brandSub: '143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Comparador RPM corregido + NTC de carga en placa (TH1)',
-    drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 169 SMD Top (60 lín.)',
+    drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 170 SMD Top (60 lín.)',
   });
 } else if (ACTIVE_VER === 'v14') {
   Object.assign(VER_CFG, {

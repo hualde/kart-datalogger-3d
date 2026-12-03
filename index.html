@@ -124,8 +124,8 @@
             <tr><td>4</td><td><strong>Ramal muerto VBUS</strong></td><td class="delta-good">Eliminadas 4 pistas + 2 vías sin destino</td></tr>
             <tr><td>5</td><td><strong>Revisión pin a pin independiente</strong></td><td class="delta-good"><code>U7</code> VDD → <code>3V3_ANA</code>; desplazador <code>Q8 2N7002</code> + <code>R58</code> para los SK6812; <code>R42</code> → 0805; desacoplo 100 nF en <code>U4</code>, <code>U5</code>, <code>U6</code></td></tr>
             <tr><td>6</td><td><strong>Lámina estilo MyChron5</strong></td><td class="delta-good">Teclas <code>MENU/«</code>, <code>»/OFF</code>, <code>MEM/OK</code>, <code>ON/VIEW</code> y LEDs de alarma <code>1</code>/<code>2</code></td></tr>
-            <tr><td>7</td><td><strong>Re-revisión circuito a circuito</strong></td><td class="delta-good">LDO aislado <code>U13 AP2112K</code> en la isla EGT + <code>C50–C53</code>; <code>R55</code> 22 Ω (antena); <code>R36</code> 100 kΩ (RPM); <code>D9</code> + <code>R59</code> descarga del hard-reset; <code>R58</code> 1 kΩ / <code>R44</code> 100 Ω y 100 nF por LED (<code>C54–C60</code>); CPL <code>Q8</code> 180°</td></tr>
-            <tr class="row-total"><td></td><td><strong>Verificación v1.5</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 60 líneas / 169 SMD · carcasa = v1.4</strong></td></tr>
+            <tr><td>7</td><td><strong>Re-revisión circuito a circuito</strong></td><td class="delta-good">LDO aislado <code>U13 AP2112K</code> en la isla EGT + <code>C50–C53</code>; <code>R55</code> 22 Ω (antena); <code>R36</code> 100 kΩ (RPM); <code>D9</code> + <code>R59</code> descarga del hard-reset; <code>R58</code> 1 kΩ / <code>R44</code> 100 Ω y 100 nF por LED (<code>C54–C60</code>); pull-up <code>R60 10 kΩ</code> en <code>LCD_RST_N</code>; CPL <code>Q8</code> 180°</td></tr>
+            <tr class="row-total"><td></td><td><strong>Verificación v1.5</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 60 líneas / 170 SMD · carcasa = v1.4</strong></td></tr>
           </tbody>
         </table>
         <h3 class="diff-sec-title">v1.3 → v1.4 · Entrada RPM sin contacto (AiM / Alfano) + 2× Binder 4p independientes (<code>hw-v1.4</code>)</h3>
@@ -393,7 +393,7 @@
           </thead>
           <tbody>
             <tr>
-              <td>PCB 4L HASL + PCBA Top (60 lín. / 169 SMD) + envío</td>
+              <td>PCB 4L HASL + PCBA Top (60 lín. / 170 SMD) + envío</td>
               <td>~€120,45 <sup>*</sup></td>
               <td>~€45,16</td>
               <td>~€31,13</td>
@@ -465,7 +465,7 @@
           </tbody>
         </table>
         <p style="font-size:11px; color:var(--muted); margin-top:8px;">
-          <sup>*</sup> Pedido mínimo JLCPCB PCBA = 2 placas montadas + 5 PCBs (~€240 totales con envío → ~€120/placa prorrateado). <code>v1.5</code> añade 24 piezas Basic (6× 100 nF, <code>R3</code>, <code>R58</code>, <code>TH1</code>, <code>Q8</code> + 2.ª pasada: <code>U13</code>, <code>C50–C60</code>, <code>D9</code>, <code>R59</code>) y 6 líneas BOM: estimado +€0,45 (1 ud) / +€0,16 (100) / +€0,13 (1000) por placa.<br>
+          <sup>*</sup> Pedido mínimo JLCPCB PCBA = 2 placas montadas + 5 PCBs (~€240 totales con envío → ~€120/placa prorrateado). <code>v1.5</code> añade 25 piezas Basic (6× 100 nF, <code>R3</code>, <code>R58</code>, <code>TH1</code>, <code>Q8</code> + 2.ª pasada: <code>U13</code>, <code>C50–C60</code>, <code>D9</code>, <code>R59</code>, <code>R60</code>) y 6 líneas BOM: estimado +€0,45 (1 ud) / +€0,16 (100) / +€0,13 (1000) por placa.<br>
           <sup>**</sup> En 1000 uds, pasando de MJF PA12 (~€14,50/ud) a molde de inyección plástico la carcasa baja a ~€4,50/ud (unidad central ~€65,48 / ud).
         </p>
       </div>
