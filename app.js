@@ -60,8 +60,8 @@ if (ACTIVE_VER === 'v14') {
     frontMesh: './assets/v13/front_housing.stl',
     rearMesh: './assets/v14/rear_cover.stl',
     brandTitle: 'KART DATA LOGGER v1.4 SLIM — Visor 3D',
-    brandSub: '143,2 × 91,2 × 29,5 mm · 108,5 g PA12 · Ojal RPM sin contacto (AiM/Alfano) + 2× Binder 4p',
-    drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 146 SMD Top (56 lín.)',
+    brandSub: '143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Ojal RPM 13×5,5 (AiM/Alfano) + 2× Binder 4p · J5 2p',
+    drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 145 SMD Top (54 lín.)',
   });
 } else if (ACTIVE_VER === 'v13') {
   Object.assign(VER_CFG, {
@@ -358,15 +358,15 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     ],
   },
   battery: {
-    name: 'Batería LiPo 1S 3000 mAh (3 hilos)',
-    sub: 'LP103665 · PCM + NTC 10 kΩ · JST-PH 3p',
+    name: 'Batería LiPo 1S 3000 mAh (2 hilos)',
+    sub: 'LP103665 · JST-PH 2,0 mm 2p estándar',
     swatch: '#c0cad6',
-    tag: 'EXTERNO · LiPo 3 hilos',
+    tag: 'EXTERNO · LiPo 2 hilos',
     tagClass: 'tag-ext',
     explodeZ: -30,
-    desc: 'Pack LiPo prismático de 3,7 V y 3000 mAh con PCM + termistor NTC 10 kΩ (3 hilos) para carga segura con TP4056 + Power-Path hardware. Autonomía de 13–15 h reales de día.',
+    desc: 'Pack LiPo prismático estándar de 3,7 V y 3000 mAh con conector JST-PH 2,0 mm de 2 pines (Pin 1: +, Pin 2: −). Protección DW01A + FS8205 integrada en placa y carga USB-C TP4056 + Power-Path. Autonomía de 13–15 h reales de día.',
     specs: [
-      ['Modelo real', 'LP103665 3-wire NTC 10K JST-PH 2.0 3p'],
+      ['Modelo real', 'LP103665 3,7 V 3000 mAh JST-PH 2,0 mm 2p'],
       ['Medidas pack', '65–67 × 36 × 10 mm (cuna 70,0 × 38,5 mm)'],
       ['Pinout J5', 'Pin 1: VBAT(+) · Pin 2: NTC · Pin 3: GND(-)'],
       ['Autonomía real', '13–15 h día (sin backlight) / 9–10 h noche'],
@@ -469,7 +469,7 @@ const IC_DETAILS = {
   PS1: ['Mornsun B0303XT-1WR3', 'C22388256', 'Convertidor DC-DC aislado 3,3 V → 3,3 V (1500 VDC) para alimentar la isla galvánica del sensor EGT.'],
   J4:  ['HRO TYPE-C-31-M-12', 'C165948', 'Conector USB-C 16 pines reversible (carga 5 V + programación/debug nativo USB-Serial/JTAG).'],
   J6:  ['Jushuo AFD01-S25FCC-00', 'C18198547', 'Conector FPC ZIF 25 pines paso 0,5 mm para la LCD con 36 mm libres delante de la boca.'],
-  J5:  ['JST S3B-PH-SM4-TB', 'C265101', 'Conector de batería LiPo 3 pines paso 2,0 mm (Pin 1: VBAT+, Pin 2: NTC 10k, Pin 3: GND).'],
+  J5:  ['JST S2B-PH-SM4-TB', 'C295747', 'Conector de batería LiPo 2 pines paso 2,0 mm estándar (Pin 1 abajo: VBAT+, Pin 2 arriba: BAT_N−).'],
   TP_DBG: ['Header Debug 6P (DNP)', 'DNP', '6 taladros 2,54 mm despejados sobre LED2 (3V3, TX0, RX0, GND, EN, GPIO0/BOOT) como consola serie de respaldo.'],
 };
 
@@ -1061,7 +1061,7 @@ function buildBattery() {
   lctx.font = 'bold 28px sans-serif';
   lctx.fillText('3000 mAh · 11.1 Wh', 16, 82);
   lctx.font = '14px monospace';
-  lctx.fillText('PCM + NTC 10k (3-WIRE)', 28, 110);
+  lctx.fillText('JST-PH 2.0mm (2-WIRE)', 28, 110);
   const ltex = new THREE.CanvasTexture(lc);
   ltex.colorSpace = THREE.SRGBColorSpace;
   const label = new THREE.Mesh(new THREE.PlaneGeometry(54, 27), new THREE.MeshStandardMaterial({ map: ltex, roughness: 0.45 }));
