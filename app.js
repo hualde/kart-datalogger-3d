@@ -749,14 +749,14 @@ function buildFrontLens() {
     };
     logo.src = './assets/kronos_logo.png?v=14';
 
-    // Bandera a cuadros lima (#CCFC07) en la esquina superior izquierda en diagonal (seccionando la esquina):
-    // de x = -67,25 mm a -31,25 mm, y = +41,25 mm a +17,25 mm (36 x 24 mm). Arte: enclosure/lamina/bandera_lima_40pxmm.png
+    // Bandera a cuadros lima (#CCFC07) en la esquina superior izquierda en diagonal de borde a borde:
+    // de x = -67,25 mm a -21,25 mm, y = +41,25 mm a +11,25 mm (46 x 30 mm). Arte: enclosure/lamina/bandera_lima_40pxmm.png
     const flag = new Image();
     flag.onload = () => {
-      ctx.drawImage(flag, px(-67.25), py(41.25), 360, 240);
+      ctx.drawImage(flag, px(-67.25), py(41.25), 460, 300);
       tex.needsUpdate = true;
     };
-    flag.src = './assets/bandera_lima.png?v=21';
+    flag.src = './assets/bandera_lima.png?v=22';
   }
 
   // Polycarbonate sheet mesh (with rounded corners)
@@ -1293,9 +1293,9 @@ async function initAssembly() {
     frontGroup.add(new THREE.Mesh(frontGeo, frontMat));
     tagPickable(frontGroup, 'front_housing');
 
-    // 2. 4x Individual Glove Buttons (cloned from real PA12 single plunger STL)
+    // 2. 4x Individual Glove Buttons (cloned from real PA12 single plunger STL — Natural Gray PA12-HP)
     const btnMat = new THREE.MeshStandardMaterial({
-      color: 0x3b4454, roughness: 0.48, metalness: 0.12
+      color: 0xb2bac6, roughness: 0.50, metalness: 0.06
     });
     const btnsGroup = registerGroup('buttons');
     const btnCoords = VER_CFG.btnCoords;
