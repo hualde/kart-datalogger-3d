@@ -736,14 +736,14 @@ function buildFrontLens() {
 
   // Bandera a cuadros horizontal en el lado derecho: va desde el borde de la ventana LCD (x = +41,0 mm)
   // hasta el borde derecho de la lámina (x = +67,25 mm), pasando entre MEM/OK y ON/VIEW.
-  // 4 filas de cuadros de 1,7 mm (6,8 mm de alto), inclinada +15° (sube hacia la derecha) como en el boceto
+  // 3 filas de cuadros de 2,8 mm (8,4 mm de alto), inclinada +15° (sube hacia la derecha) como en el boceto
   ctx.save();
   ctx.beginPath();
   ctx.rect(px(41.0), 0, px(w / 2) - px(41.0), c.height);
   ctx.clip();
   ctx.translate(px(54.1), py(-4.4));
   ctx.rotate(-15 * Math.PI / 180);
-  const sq = 17, cols = 24, rows = 4;
+  const sq = 28, cols = 14, rows = 3;
   const x0 = -cols * sq / 2, y0 = -rows * sq / 2;
   ctx.fillStyle = 'rgba(235, 242, 248, 0.9)';
   for (let r = 0; r < rows; r++) {
