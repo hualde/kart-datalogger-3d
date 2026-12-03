@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 / v1.0 / v1.1)</title>
+  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 / v1.0 / v1.1 / v1.2)</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -17,7 +17,7 @@
 <body>
   <div id="loader">
     <div class="spinner"></div>
-    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.1 Slim</div>
+    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.2 Slim</div>
     <div class="loader-sub" id="loader-status">Inicializando mallas MJF PA12 (99,9 g) y PCB 1 Cara Economic PCBA…</div>
   </div>
 
@@ -25,7 +25,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1 id="brand-title">KART DATA LOGGER v1.1 SLIM — Visor 3D</h1>
+        <h1 id="brand-title">KART DATA LOGGER v1.2 SLIM — Visor 3D</h1>
         <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · €273,28 carrito</span>
       </div>
     </div>
@@ -38,13 +38,17 @@
         <span class="vtab-name">v1.0 · Slim Cost-Down</span>
         <span class="vtab-meta">29,5 mm · 1 cara HASL · €253</span>
       </button>
-      <button class="vtab active" id="tab-v11" data-ver="v11" role="tab">
+      <button class="vtab" id="tab-v11" data-ver="v11" role="tab">
         <span class="vtab-name">v1.1 · Corregida</span>
         <span class="vtab-meta">5 fixes eléctricos · 0 DRC</span>
       </button>
-      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.0 → v1.1">
+      <button class="vtab active" id="tab-v12" data-ver="v12" role="tab">
+        <span class="vtab-name">v1.2 · Auditada</span>
+        <span class="vtab-meta">LCD re-pineada · 141 SMD</span>
+      </button>
+      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.0 → v1.1 → v1.2">
         <span class="vtab-name">📋 Cambios</span>
-        <span class="vtab-meta">v0→v1→v1.1 · Detalle</span>
+        <span class="vtab-meta">v0→v1→v1.1→v1.2</span>
       </button>
     </div>
     <div class="top-badges">
@@ -86,12 +90,28 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-jlcpcb">EVOLUCIÓN DE INGENIERÍA · COST-DOWN NIVEL A + B</span>
-          <h2 id="diff-modal-title">Evolución completa: v0.0 (Estado 0) → v1.0 (Slim Cost-Down) → v1.1 (Corregida)</h2>
+          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 (Slim Cost-Down) → v1.1 (Corregida) → v1.2 (Auditada)</h2>
         </div>
         <button class="insp-close" id="btn-close-diff" title="Cerrar (Esc)">✕</button>
       </div>
 
       <div class="modal-body">
+        <h3 class="diff-sec-title">v1.1 → v1.2 · Auditoría pin a pin contra datasheets (tag <code>v1.2.0</code>)</h3>
+        <table class="diff-table">
+          <thead>
+            <tr><th>#</th><th>Problema detectado</th><th>Corrección v1.2</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>FPC de la LCD mal conexionado</strong> (desde v0.0): VDD/VSS invertidos, 3,3 V sobre XG, señales SPI y backlight en pines equivocados. La ERC240160FS-2 es de 3,4" (ST7586S) y su backlight va por cable propio</td><td class="delta-good">J6 re-pineado al FPC oficial ERC240160-2 (SPI 4 hilos), caps XG/XV0-V0/VM/VD1 según el fabricante + <code>J7</code> JST PH 2P (<code>C295747</code>)</td></tr>
+            <tr><td>2</td><td>Entrada RPM: τ ≈ 36 µs se comía los pulsos de 2–10 µs</td><td class="delta-good"><code>C26</code> 1 nF → 100 pF C0G (<code>C14858</code>)</td></tr>
+            <tr><td>3</td><td>PT100: R29 al 1 % → ±2,8 °C</td><td class="delta-good"><code>R29</code> 1 kΩ 0,1 % 25 ppm (<code>C190613</code>)</td></tr>
+            <tr><td>4</td><td>Isla EGT sin clamp (B0303XT sin regular, AVDD máx. 4,0 V)</td><td class="delta-good"><code>D8</code> BZT52C3V6 (<code>C2113</code>)</td></tr>
+            <tr><td>5</td><td>Hard-reset con margen justo</td><td class="delta-good"><code>R53</code> → 2,2 MΩ (<code>C22938</code>)</td></tr>
+            <tr><td>6</td><td>Antena activa sin limitación de corto</td><td class="delta-good"><code>R55</code> 10 Ω + <code>C42</code> 10 nF (diseño de referencia u-blox)</td></tr>
+            <tr class="row-total"><td></td><td><strong>Verificación v1.2</strong></td><td><strong>DRC KiCad 8.0.9 + paridad: 0 errores · 0 sin conectar · reglas JLCPCB 4L</strong></td></tr>
+          </tbody>
+        </table>
+
         <h3 class="diff-sec-title">v1.0 → v1.1 · Correcciones eléctricas obligatorias (tag <code>v1.1.0</code>)</h3>
         <table class="diff-table">
           <thead>
@@ -257,7 +277,8 @@
       <div class="modal-foot">
         <button class="btn" id="btn-diff-go-v0">Ver v0.0 (36 mm) en 3D</button>
         <button class="btn" id="btn-diff-go-v1">Ver v1.0 (Slim 29,5 mm) en 3D</button>
-        <button class="btn primary" id="btn-diff-go-v11">Ver v1.1 (Corregida) en 3D</button>
+        <button class="btn" id="btn-diff-go-v11">Ver v1.1 (Corregida) en 3D</button>
+        <button class="btn primary" id="btn-diff-go-v12">Ver v1.2 (Auditada) en 3D</button>
         <button class="btn" id="btn-diff-done">Cerrar</button>
       </div>
     </div>

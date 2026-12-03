@@ -3,14 +3,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
 // ============================================================================
-// 0. VERSION CONFIGURATION (v0.0 Estado 0 · v1.0 Slim Cost-Down · v1.1 Correcciones eléctricas)
+// 0. VERSION CONFIGURATION (v0.0 · v1.0 Slim Cost-Down · v1.1 Correcciones · v1.2 Auditoría de pines)
 // ============================================================================
 const _urlParams = new URLSearchParams(window.location.search);
 const _vParam = (_urlParams.get('v') || '').toLowerCase();
 const ACTIVE_VER = (_vParam === '0' || _vParam === 'v0') ? 'v0'
   : (_vParam === '1' || _vParam === 'v1' || _vParam === '1.0') ? 'v1'
-  : 'v11'; // por defecto: última revisión hardware v1.1
-const VER_PARAM = { v0: '0', v1: '1', v11: '11' };
+  : (_vParam === '11' || _vParam === 'v11' || _vParam === '1.1') ? 'v11'
+  : 'v12'; // por defecto: última revisión hardware v1.2
+const VER_PARAM = { v0: '0', v1: '1', v11: '11', v12: '12' };
+const IS_V1X = ACTIVE_VER === 'v11' || ACTIVE_VER === 'v12';
 
 const VER_CFG = ACTIVE_VER === 'v0' ? {
   ver: 'v0',
@@ -48,7 +50,16 @@ const VER_CFG = ACTIVE_VER === 'v0' ? {
   icList: ['U1', 'U2', 'U5', 'U6', 'PS1', 'U8', 'U10', 'U7', 'J4', 'J6'],
 };
 // v1.1 = misma mecánica Slim que v1.0 (reutiliza sus STL) + PCB corregida
-if (ACTIVE_VER === 'v11') {
+if (ACTIVE_VER === 'v12') {
+  Object.assign(VER_CFG, {
+    ver: 'v12',
+    assetBase: './assets/v12',
+    meshBase: './assets/v1',
+    brandTitle: 'KART DATA LOGGER v1.2 SLIM — Visor 3D',
+    brandSub: '143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · LCD 3,4" corregida + auditoría de pines',
+    drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 141 SMD Top',
+  });
+} else if (ACTIVE_VER === 'v11') {
   Object.assign(VER_CFG, {
     ver: 'v11',
     assetBase: './assets/v11',
@@ -98,6 +109,10 @@ document.getElementById('btn-diff-go-v1').addEventListener('click', () => {
 document.getElementById('btn-diff-go-v11').addEventListener('click', () => {
   if (ACTIVE_VER === 'v11') { setDiffModal(false); return; }
   window.location.search = '?v=11&explode=1';
+});
+document.getElementById('btn-diff-go-v12').addEventListener('click', () => {
+  if (ACTIVE_VER === 'v12') { setDiffModal(false); return; }
+  window.location.search = '?v=12&explode=1';
 });
 if (_urlParams.get('diff') === '1') setDiffModal(true);
 
@@ -336,7 +351,24 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
 };
 
-if (ACTIVE_VER === 'v11') {
+if (ACTIVE_VER === 'v12') {
+  Object.assign(PART_CATALOG.pcb, {
+    name: 'PCB 4L 1 Cara HASL v1.2 (141 SMD Top)',
+    tag: 'JLCPCB · v1.2 AUDITADA',
+    desc: 'Revisión v1.2: incluye las 5 correcciones de v1.1 y, tras auditar pin a pin contra datasheets, corrige el conexionado completo del FPC de la LCD ERC240160FS-2 (3,4", ST7586S, SPI 4 hilos) que estaba mal en todas las versiones anteriores, añade el conector J7 del backlight, el filtro de RPM para pinzas inductivas, R29 al 0,1 %, el clamp D8 de la isla del termopar, el hard-reset con margen y el feed de antena activa según u-blox. DRC KiCad 8.0.9 con paridad: 0 errores, 0 sin conectar.',
+  });
+  PART_CATALOG.pcb.specs = [
+    ['Revisión', 'v1.2 (tag v1.2.0) · BOM 53 líneas · 141 SMD'],
+    ['LCD (crítico)', 'J6 re-pineado al FPC real ERC240160-2 + C36/C37/C38/C40/C41'],
+    ['Backlight', 'J7 JST PH 2P (C295747) · cable propio de la LCD'],
+    ['RPM', 'C26 1 nF → 100 pF C0G (C14858) · τ ≈ 3,6 µs'],
+    ['PT100', 'R29 1 kΩ 0,1 % 25 ppm (C190613)'],
+    ['Isla EGT', 'D8 BZT52C3V6 (C2113) clamp ISO_3V3'],
+    ['Antena GPS', 'R55 10 Ω + C42 10 nF (ref. u-blox)'],
+    ['Hard-Reset', 'R53 1 M → 2,2 M (C22938) · ~2,3–7 s'],
+    ...PART_CATALOG.pcb.specs.filter(([k]) => k !== 'Presupuesto real'),
+  ];
+} else if (ACTIVE_VER === 'v11') {
   Object.assign(PART_CATALOG.pcb, {
     name: 'PCB 4L 1 Cara HASL v1.1 (135 SMD Top)',
     tag: 'JLCPCB · v1.1 CORREGIDA',
@@ -359,7 +391,7 @@ const IC_DETAILS = {
   U2:  ['u-blox MAX-M10S-00B', 'C4153167', 'Receptor GNSS multiconstelación 25 Hz reales (GPS+Galileo+GLONASS+BeiDou) con LNA y filtro SAW internos.'],
   U3:  ['Bosch BMI270', 'C2836813', 'IMU 6 ejes (acelerómetro ±16 g + giroscopio ±2000 °/s) para fuerzas G laterales/longitudinales y mapa de circuito.'],
   U5:  ['MAX31856MUD+', 'C116632', 'Conversor de termopar tipo K (EGT escape hasta 1000 °C) con compensación de unión fría, en isla aislada 1500 V.'],
-  U6:  ['CA-IS3741HB', 'C3647120', 'Aislador digital SPI de 4 canales (3,75 kVrms) cruzando la barrera galvánica de ≥2,5 mm.' + (ACTIVE_VER === 'v11' ? ' v1.1: salida VO4 en red dedicada TC_MISO → GPIO13 y GNDA/GNDB conectadas.' : '')],
+  U6:  ['CA-IS3741HB', 'C3647120', 'Aislador digital SPI de 4 canales (3,75 kVrms) cruzando la barrera galvánica de ≥2,5 mm.' + (IS_V1X ? ' v1.1+: salida VO4 en red dedicada TC_MISO → GPIO13 y GNDA/GNDB conectadas.' : '')],
   U7:  ['TI ADS1115IDGSR', 'C37593', 'ADC de 16 bits I2C para lectura de precisión de sonda de temperatura de agua (NTC / PT100).'],
   U8:  ACTIVE_VER === 'v0' ? ['TI BQ24075RGTR', 'C15464', 'Cargador LiPo 1S 1,5 A con Power-Path integrado y NTC (v0.0).'] : ['TP4056-42-ESOP8', 'C16581', 'Cargador LiPo 1S 800 mA Promotional Extended ($0 fee) con monitorización NTC y Power-Path hardware (SS34 + AO3401A).'],
   U9:  ['MAX17048G+T10', 'C2682616', 'Fuel-Gauge I2C ModelGauge (solo en v0.0; sustituido por divisor ADC Basic en v1.0).'],
@@ -1018,7 +1050,7 @@ const loadTex = (url) => new Promise((res, rej) => texLoader.load(url, res, unde
 async function initAssembly() {
   const status = document.getElementById('loader-status');
   try {
-    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
+    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER === 'v12' ? 'V1.2' : ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
     const base = VER_CFG.assetBase;
     const meshBase = VER_CFG.meshBase || base;
     const [frontGeo, rearGeo, btnGeo, topTex, botTex, compsResp] = await Promise.all([
