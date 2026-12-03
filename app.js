@@ -293,7 +293,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   front_housing: {
     name: 'Carcasa Frontal Slim MJF PA12',
-    sub: '143,2 × 91,2 × 13,5 mm · 40,2 g · €13,82',
+    sub: '143,2 × 91,2 × 13,5 mm · 40,1 g · €13,81',
     swatch: '#3a4252',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
@@ -301,7 +301,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     desc: 'Carcasa frontal Slim v1.0 en MJF PA12 Negro (-25 % masa frente a v0.0, labios DFM ≥1,0 mm). Incorpora ventana LCD elevada (+3,8 mm sobre F.Cu para montaje 1 cara), 7 guías LED, 4 guías cautivas para botones, ranura USB-C en F.Cu y 4 torres de cierre directo sin metal.',
     specs: [
       ['Archivo STL/STEP', '01_Front_Housing_MJF_PA12.stl'],
-      ['Material / Precio real', 'MJF PA12-HP Negro · €13,82 en JLC3DP'],
+      ['Material / Precio real', 'MJF PA12-HP Negro · €13,81/ud en JLC3DP (€1.381,46 / 100 uds)'],
       ['Masa estimada', '40,2 g (39,8 cm³ — vs 54,0 g en v0.0)'],
       ['Ventana LCD', '79,0 × 53,0 mm (elevada Z = 21,4..25,8 mm)'],
       ['Ranura USB-C', 'X = -49,0 mm, Z = 19,2 mm (J4 en F.Cu)'],
@@ -319,7 +319,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     specs: [
       ['Archivo STL/STEP', '03_Button_Plunger_Single_PA12.stl (×4)'],
       ['Posiciones v1.0', 'SW1/SW3 (±54,5, +16) · SW2/SW4 (±54,5, -21)'],
-      ['Masa / Precio real', '4,2 g totales · €3,50 en JLC3DP'],
+      ['Masa / Precio real', '4,2 g totales · €3,50/ud en JLC3DP (€350,44 / 400 botones PA12 Gris Natural)'],
       ['Pulsador PCB', '4× XKB TS-1187A-B-A-B (LCSC C318884)'],
       ['Recorrido libre', '0,20 mm nominal sobre actuador 1,5 mm'],
     ],
@@ -419,7 +419,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   rear_cover: {
     name: 'Tapa Trasera Slim PA12 + Rosca M8',
-    sub: '143,2 × 91,2 × 16,0 mm · 63,8 g · €21,97',
+    sub: '143,2 × 91,2 × 16,0 mm · 64,8 g · €22,30',
     swatch: '#2c3340',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
@@ -427,7 +427,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     desc: 'Tapa trasera Slim v1.0 100 % Nylon PA12 (-26 % masa frente a v0.0 gracias a B.Cu plana, con paredes DFM ≥1,0 mm y fondo 2,4 mm). Conserva el jefe monolítico Ø22 mm con 6 nervios radiales y rosca helicoidal ciega ISO M8×1,25.',
     specs: [
       ['Archivo STL/STEP', '02_Rear_Cover_MJF_PA12.stl'],
-      ['Masa / Precio real', '63,8 g (63,2 cm³) · €21,97 en JLC3DP'],
+      ['Masa / Precio real', '64,8 g · €22,30/ud en JLC3DP (€2.229,88 / 100 uds)'],
       ['Anclaje volante', 'Rosca helicoidal ciega ISO M8×1,25 × 11,5 mm'],
       ['Refuerzo estructural', 'Base 4,4 mm + jefe Ø22 mm + 6 nervios radiales'],
       ['Cunas integradas', 'LiPo 70,0×38,5 mm + GPS 25,8×25,8 mm'],
