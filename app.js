@@ -734,6 +734,24 @@ function buildFrontLens() {
   ctx.font = 'bold 17px monospace';
   ctx.fillText('KART DATA LOGGER · IP67', px(0), py(-36.2));
 
+  // Bandera a cuadros en el lateral derecho (franja entre la ventana LCD y los botones),
+  // cuadros de 2,2 mm inclinados -18° como en el boceto de la lámina
+  ctx.save();
+  const fx0 = px(41.4), fx1 = px(46.0), fy0 = py(21.5), fy1 = py(-33.5);
+  ctx.beginPath();
+  ctx.rect(fx0, fy0, fx1 - fx0, fy1 - fy0);
+  ctx.clip();
+  ctx.translate((fx0 + fx1) / 2, (fy0 + fy1) / 2);
+  ctx.rotate(-18 * Math.PI / 180);
+  const sq = 22; // 2,2 mm
+  ctx.fillStyle = 'rgba(235, 242, 248, 0.88)';
+  for (let i = -16; i < 16; i++) {
+    for (let j = -4; j < 4; j++) {
+      if (((i + j) & 1) === 0) ctx.fillRect(j * sq, i * sq, sq, sq);
+    }
+  }
+  ctx.restore();
+
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
