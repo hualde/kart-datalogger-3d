@@ -117,7 +117,8 @@
             <tr><td>1</td><td><strong>Entrada RPM sin contacto tipo MyChron5 / Alfano</strong></td><td class="delta-good">Puente/ojal exterior moldeado en <code>02_Rear_Cover_MJF_PA12</code> (<code>X=−46, Y=−2,5 mm</code>, pared 100 % cerrada IP67) compatible directo con cables <code>AiM MC-004</code> y <code>Alfano A1600</code> + lámina adhesiva de cobre interna a <code>J3_INT</code> (a solo 2,4 mm del cable)</td></tr>
             <tr><td>2</td><td><strong>Etapa RPM de alta impedancia en PCB</strong></td><td class="delta-good"><code>R36</code> 100k → <strong>1,0 MΩ</strong> (<code>C22935</code>), <code>C26</code> 100 pF → <strong>22 pF C0G</strong> (<code>C1653</code>, −1 línea BOM) y <code>R38</code> 47k → <strong>100 kΩ</strong> (umbral <code>0,30 V</code> para pulsos débiles 4T)</td></tr>
             <tr><td>3</td><td><strong>2× Conectores Binder 712 4p separados (Agua + EGT)</strong></td><td class="delta-good"><code>CON_H2O</code> izq. (<code>09-0412-00-04</code> → <code>J2B</code>) y <code>CON_EGT</code> der. (<code>09-0412-00-04</code> → <code>J2A</code>): elimina la necesidad del cable divisor caro <code>AiM V02557110</code></td></tr>
-            <tr class="row-total"><td></td><td><strong>Verificación v1.4</strong></td><td><strong>0 errores DRC · 0 sin conectar · 56 líneas / 146 SMD · 16/16 Fit 3D = 0,00 mm³ (108,5 g)</strong></td></tr>
+            <tr><td>4</td><td><strong>Batería 2 pines estándar (<code>JST-PH 2p</code>)</strong></td><td class="delta-good"><code>J5</code> pasa a <code>S2B-PH-SM4-TB</code> (<code>C295747</code>, mismo que <code>J7</code>), <code>U8.TEMP</code> a <code>GND</code> y se elimina <code>R3</code> (−2 líneas BOM) → compatible con cualquier LiPo <code>103665</code> 2 hilos comercial</td></tr>
+            <tr class="row-total"><td></td><td><strong>Verificación v1.4</strong></td><td><strong>0 errores DRC · 0 sin conectar · 54 líneas / 145 SMD · 16/16 Fit 3D = 0,00 mm³ (109,1 g)</strong></td></tr>
           </tbody>
         </table>
         <h3 class="diff-sec-title">v1.2 → v1.3 · Recorrido real FPC + protección LiPo + CAD ranura FPC (<code>hw-v1.3</code>)</h3>
@@ -392,7 +393,7 @@
               <td>BuyDisplay / EastRising (FPC 25p + conector backlight 2p)</td>
             </tr>
             <tr>
-              <td>Batería LiPo <code>LP103665</code> 3000 mAh + NTC 10k + JST-PH 3p</td>
+              <td>Batería LiPo <code>LP103665</code> 3000 mAh + JST-PH 2p estándar</td>
               <td>€13,00</td>
               <td>€6,50</td>
               <td>€4,60</td>
