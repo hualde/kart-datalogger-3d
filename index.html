@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 / v1.0)</title>
+  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 / v1.0 / v1.1)</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -17,7 +17,7 @@
 <body>
   <div id="loader">
     <div class="spinner"></div>
-    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.0 Slim</div>
+    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.1 Slim</div>
     <div class="loader-sub" id="loader-status">Inicializando mallas MJF PA12 (99,9 g) y PCB 1 Cara Economic PCBA…</div>
   </div>
 
@@ -25,7 +25,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1 id="brand-title">KART DATA LOGGER v1.0 SLIM — Visor 3D</h1>
+        <h1 id="brand-title">KART DATA LOGGER v1.1 SLIM — Visor 3D</h1>
         <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · €273,28 carrito</span>
       </div>
     </div>
@@ -34,13 +34,17 @@
         <span class="vtab-name">v0.0 · Estado 0</span>
         <span class="vtab-meta">36 mm · 2 caras ENIG · €354</span>
       </button>
-      <button class="vtab active" id="tab-v1" data-ver="v1" role="tab">
+      <button class="vtab" id="tab-v1" data-ver="v1" role="tab">
         <span class="vtab-name">v1.0 · Slim Cost-Down</span>
         <span class="vtab-meta">29,5 mm · 1 cara HASL · €253</span>
       </button>
-      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de todos los cambios de v0.0 a v1.0">
-        <span class="vtab-name">📋 Cambios v0→v1</span>
-        <span class="vtab-meta">-€105 (-28 %) · Detalle</span>
+      <button class="vtab active" id="tab-v11" data-ver="v11" role="tab">
+        <span class="vtab-name">v1.1 · Corregida</span>
+        <span class="vtab-meta">5 fixes eléctricos · 0 DRC</span>
+      </button>
+      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.0 → v1.1">
+        <span class="vtab-name">📋 Cambios</span>
+        <span class="vtab-meta">v0→v1→v1.1 · Detalle</span>
       </button>
     </div>
     <div class="top-badges">
@@ -82,12 +86,63 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-jlcpcb">EVOLUCIÓN DE INGENIERÍA · COST-DOWN NIVEL A + B</span>
-          <h2 id="diff-modal-title">Cambios completos: v0.0 (Estado 0) → v1.0 (Slim Cost-Down)</h2>
+          <h2 id="diff-modal-title">Evolución completa: v0.0 (Estado 0) → v1.0 (Slim Cost-Down) → v1.1 (Corregida)</h2>
         </div>
         <button class="insp-close" id="btn-close-diff" title="Cerrar (Esc)">✕</button>
       </div>
 
       <div class="modal-body">
+        <h3 class="diff-sec-title">v1.0 → v1.1 · Correcciones eléctricas obligatorias (tag <code>v1.1.0</code>)</h3>
+        <table class="diff-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Fallo en v1.0</th>
+              <th>¿En v0.0?</th>
+              <th>Corrección v1.1</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Pads de masa sin conectar: <code>U5</code> MAX31856 DGND, <code>U3</code> BMI270 GND, <code>U2</code> MAX-M10S GND×2 junto a RF_IN, <code>J1</code> U.FL GND, <code>U6</code> CA-IS3741 GNDA/GNDB</td>
+              <td>Sí</td>
+              <td class="delta-good">Pines añadidos y vías a los planos <code>GND</code> / <code>ISO_GND</code></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Contención en <code>SPI3_MISO</code>: salida push-pull del aislador contra el SDO del IMU</td>
+              <td>Sí</td>
+              <td class="delta-good">Nueva red <code>TC_MISO</code> → <code>GPIO13</code></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Hard-Reset sin disparo (puerta máx. 1,65 V &lt; V<sub>th</sub> del 2N7002)</td>
+              <td>No</td>
+              <td class="delta-good"><code>Q6</code> → <code>AO3400A</code> (<code>C20917</code> Basic) · 2,5–11 s</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>TP4056 cortaba la carga a ~30 °C</td>
+              <td>No</td>
+              <td class="delta-good"><code>R3</code> → 5,6 kΩ (<code>C23189</code> Basic) · ventana ≈ 5–45 °C</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><code>7× SK6812</code> a 3,3 V (VDD mín. 3,5 V)</td>
+              <td>No</td>
+              <td class="delta-good"><code>Q3</code>/<code>R50</code> → <code>VSYS</code></td>
+            </tr>
+            <tr class="row-total">
+              <td></td>
+              <td><strong>Verificación v1.1</strong></td>
+              <td></td>
+              <td><strong>DRC KiCad 8.0.9 + paridad: 0 errores · 0 sin conectar · reglas JLCPCB 4L</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="diff-sec-title">v0.0 → v1.0 · Cost-Down</h3>
         <div class="kpi-strip">
           <div class="kpi-box green">
             <div class="kpi-label">Carrito Real Prototipo (con envío)</div>
@@ -201,7 +256,8 @@
 
       <div class="modal-foot">
         <button class="btn" id="btn-diff-go-v0">Ver v0.0 (36 mm) en 3D</button>
-        <button class="btn primary" id="btn-diff-go-v1">Ver v1.0 (Slim 29,5 mm) en 3D</button>
+        <button class="btn" id="btn-diff-go-v1">Ver v1.0 (Slim 29,5 mm) en 3D</button>
+        <button class="btn primary" id="btn-diff-go-v11">Ver v1.1 (Corregida) en 3D</button>
         <button class="btn" id="btn-diff-done">Cerrar</button>
       </div>
     </div>
