@@ -750,11 +750,11 @@ function buildFrontLens() {
     logo.src = './assets/kronos_logo.png';
 
     // Bandera a cuadros estilo pincel, solo en blanco (el negro es la propia lámina), lado derecho:
-    // de x = +41,0 mm (borde de la pantalla) a x = +67,25 mm (borde de la lámina), y = +3,6 … −12,4 mm;
-    // 3 filas de cuadros de 4,4 mm con ondulación. Arte de imprenta: enclosure/lamina/bandera_blanca_40pxmm.png
+    // de x = +41,0 mm (borde de la pantalla) a x = +67,25 mm (borde de la lámina), y = +3,6 … −26,4 mm;
+    // 3 filas de cuadros de 6 mm inclinadas +15°, deja libre el botón ON/VIEW. Arte: enclosure/lamina/bandera_blanca_40pxmm.png
     const flag = new Image();
     flag.onload = () => {
-      ctx.drawImage(flag, px(41.0), py(3.6), 262.5, 160);
+      ctx.drawImage(flag, px(41.0), py(3.6), 262.5, 300);
       tex.needsUpdate = true;
     };
     flag.src = './assets/bandera_blanca.png';
