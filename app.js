@@ -749,15 +749,14 @@ function buildFrontLens() {
     };
     logo.src = './assets/kronos_logo.png?v=14';
 
-    // Bandera a cuadros estilo pincel, solo en blanco (el negro es la propia lámina), lado derecho:
-    // de x = +41,0 mm (borde de la pantalla) a x = +67,25 mm (borde de la lámina), y = +3,6 … −26,4 mm;
-    // 3 filas de cuadros de 6 mm inclinadas +15°, deja libre el botón ON/VIEW. Arte: enclosure/lamina/bandera_blanca_40pxmm.png
+    // Bandera a cuadros lima (#CCFC07) en la esquina superior izquierda en diagonal (seccionando la esquina):
+    // de x = -67,25 mm a -31,25 mm, y = +41,25 mm a +17,25 mm (36 x 24 mm). Arte: enclosure/lamina/bandera_lima_40pxmm.png
     const flag = new Image();
     flag.onload = () => {
-      ctx.drawImage(flag, px(41.0), py(3.6), 262.5, 300);
+      ctx.drawImage(flag, px(-67.25), py(41.25), 360, 240);
       tex.needsUpdate = true;
     };
-    flag.src = './assets/bandera_blanca.png?v=19';
+    flag.src = './assets/bandera_lima.png?v=21';
   }
 
   // Polycarbonate sheet mesh (with rounded corners)
