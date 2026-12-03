@@ -739,22 +739,28 @@ function buildFrontLens() {
   g.add(sheet);
 
   // 7x Transparent PMMA Cylindrical Light Pipes bridging SK6812 LEDs to the front lens
-  const pipeMat = new THREE.MeshPhysicalMaterial({
-    color: 0xeef8ff,
-    transparent: true,
-    opacity: 0.55,
-    roughness: 0.08,
-    metalness: 0.0,
-    clearcoat: 1.0,
-  });
+  // Each pipe syncs live with its SK6812 RGB color in ledMeshes so RPM shift-lights glow flush at the lens!
+  const ledNames = ['LED6', 'LED1', 'LED2', 'LED3', 'LED4', 'LED5', 'LED7'];
   const pipeH = 7.4;
-  for (const [lx, ly, lr] of ledX) {
+  ledX.forEach(([lx, ly, lr], i) => {
     const r = lr - 0.15;
+    const pipeMat = new THREE.MeshPhysicalMaterial({
+      color: 0x334155,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0.0,
+      transparent: true,
+      opacity: 0.88,
+      roughness: 0.12,
+      metalness: 0.0,
+      clearcoat: 1.0,
+    });
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(r, r, pipeH, 20), pipeMat);
     pipe.rotation.x = Math.PI / 2;
-    pipe.position.set(lx, ly, zTop - pipeH / 2 - 0.15);
+    pipe.position.set(lx, ly, zTop - pipeH / 2 + 0.05);
+    pipe.userData.ledName = ledNames[i];
+    ledMeshes.push(pipe);
     g.add(pipe);
-  }
+  });
 
   tagPickable(g, 'front_lens');
 }
