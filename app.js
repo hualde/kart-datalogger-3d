@@ -93,6 +93,7 @@ document.querySelectorAll('.vtab[data-ver]').forEach((btn) => {
     const next = new URLSearchParams(window.location.search);
     next.set('v', VER_PARAM[btn.dataset.ver] || '11');
     next.delete('diff');
+    next.delete('prices');
     if (targetExplode > 0.05) next.set('explode', targetExplode.toFixed(2));
     else next.delete('explode');
     window.location.search = next.toString();
@@ -130,6 +131,19 @@ document.getElementById('btn-diff-go-v13').addEventListener('click', () => {
   window.location.search = '?v=13&explode=1';
 });
 if (_urlParams.get('diff') === '1') setDiffModal(true);
+
+// Dedicated Pricing & Volume Scaling Modal
+const priceModal = document.getElementById('price-modal');
+function setPriceModal(open) {
+  priceModal.classList.toggle('hidden', !open);
+}
+document.getElementById('btn-open-price').addEventListener('click', () => { setDiffModal(false); setPriceModal(true); });
+document.getElementById('btn-close-price').addEventListener('click', () => setPriceModal(false));
+document.getElementById('btn-price-done').addEventListener('click', () => setPriceModal(false));
+document.getElementById('btn-price-go-diff').addEventListener('click', () => { setPriceModal(false); setDiffModal(true); });
+priceModal.addEventListener('click', (e) => { if (e.target === priceModal) setPriceModal(false); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setPriceModal(false); });
+if (_urlParams.get('prices') === '1') setPriceModal(true);
 
 // ============================================================================
 // 1. MASTER ENGINEERING CATALOG (Real Models, LCSC Codes & CAD Coordinates)
