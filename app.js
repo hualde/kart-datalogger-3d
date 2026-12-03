@@ -734,26 +734,6 @@ function buildFrontLens() {
   ctx.font = 'bold 17px monospace';
   if (ACTIVE_VER === 'v0') ctx.fillText('KART DATA LOGGER · IP67', px(0), py(-36.2));
 
-  // Bandera a cuadros horizontal en el lado derecho: va desde el borde de la ventana LCD (x = +41,0 mm)
-  // hasta el borde derecho de la lámina (x = +67,25 mm), pasando entre MEM/OK y ON/VIEW.
-  // 3 filas de cuadros de 2,8 mm (8,4 mm de alto), inclinada +15° (sube hacia la derecha) como en el boceto
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(px(41.0), 0, px(w / 2) - px(41.0), c.height);
-  ctx.clip();
-  ctx.translate(px(54.1), py(-4.4));
-  ctx.rotate(-15 * Math.PI / 180);
-  const sq = 28, cols = 14, rows = 3;
-  const x0 = -cols * sq / 2, y0 = -rows * sq / 2;
-  ctx.fillStyle = 'rgba(235, 242, 248, 0.9)';
-  for (let r = 0; r < rows; r++) {
-    for (let k = 0; k < cols; k++) {
-      if (((r + k) & 1) === 0) ctx.fillRect(x0 + k * sq, y0 + r * sq, sq, sq);
-    }
-  }
-  ctx.fillRect(x0, y0 - 1.5, cols * sq, 1.5);
-  ctx.fillRect(x0, y0 + rows * sq, cols * sq, 1.5);
-  ctx.restore();
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -768,6 +748,16 @@ function buildFrontLens() {
       tex.needsUpdate = true;
     };
     logo.src = './assets/kronos_logo.png';
+
+    // Bandera a cuadros estilo pincel, solo en blanco (el negro es la propia lámina), lado derecho:
+    // de x = +41,0 mm (borde de la pantalla) a x = +67,25 mm (borde de la lámina), y = +3,6 … −12,4 mm;
+    // 3 filas de cuadros de 4,4 mm con ondulación. Arte de imprenta: enclosure/lamina/bandera_blanca_40pxmm.png
+    const flag = new Image();
+    flag.onload = () => {
+      ctx.drawImage(flag, px(41.0), py(3.6), 262.5, 160);
+      tex.needsUpdate = true;
+    };
+    flag.src = './assets/bandera_blanca.png';
   }
 
   // Polycarbonate sheet mesh (with rounded corners)
