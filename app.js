@@ -734,22 +734,22 @@ function buildFrontLens() {
   ctx.font = 'bold 17px monospace';
   if (ACTIVE_VER === 'v0') ctx.fillText('KART DATA LOGGER · IP67', px(0), py(-36.2));
 
-  // Bandera a cuadros en el lateral derecho (franja entre la ventana LCD y los botones),
-  // cuadros de 2,2 mm inclinados -18° como en el boceto de la lámina
+  // Bandera a cuadros horizontal en el lado derecho, en el hueco entre MEM/OK y ON/VIEW:
+  // 4 filas x 9 columnas de 1,7 mm (15,3 x 6,8 mm), inclinada +15° (sube hacia la derecha) como en el boceto
   ctx.save();
-  const fx0 = px(41.4), fx1 = px(46.0), fy0 = py(21.5), fy1 = py(-33.5);
-  ctx.beginPath();
-  ctx.rect(fx0, fy0, fx1 - fx0, fy1 - fy0);
-  ctx.clip();
-  ctx.translate((fx0 + fx1) / 2, (fy0 + fy1) / 2);
-  ctx.rotate(-18 * Math.PI / 180);
-  const sq = 22; // 2,2 mm
-  ctx.fillStyle = 'rgba(235, 242, 248, 0.88)';
-  for (let i = -16; i < 16; i++) {
-    for (let j = -4; j < 4; j++) {
-      if (((i + j) & 1) === 0) ctx.fillRect(j * sq, i * sq, sq, sq);
+  ctx.translate(px(56.5), py(-4.3));
+  ctx.rotate(-15 * Math.PI / 180);
+  const sq = 17, cols = 9, rows = 4;
+  const x0 = -cols * sq / 2, y0 = -rows * sq / 2;
+  ctx.fillStyle = 'rgba(235, 242, 248, 0.9)';
+  for (let r = 0; r < rows; r++) {
+    for (let k = 0; k < cols; k++) {
+      if (((r + k) & 1) === 0) ctx.fillRect(x0 + k * sq, y0 + r * sq, sq, sq);
     }
   }
+  ctx.strokeStyle = 'rgba(235, 242, 248, 0.9)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x0, y0, cols * sq, rows * sq);
   ctx.restore();
 
   const tex = new THREE.CanvasTexture(c);
