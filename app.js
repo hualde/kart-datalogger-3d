@@ -3,24 +3,169 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
 // ============================================================================
+// 0. VERSION CONFIGURATION (v0.0 Estado 0 vs v1.0 Slim Cost-Down)
+// ============================================================================
+const _urlParams = new URLSearchParams(window.location.search);
+const ACTIVE_VER = (_urlParams.get('v') === '0' || _urlParams.get('v') === 'v0') ? 'v0' : 'v1';
+
+const VER_CFG = ACTIVE_VER === 'v0' ? {
+  ver: 'v0',
+  assetBase: './assets/v0',
+  brandTitle: 'KART DATA LOGGER v0.0 (Estado 0) — Visor 3D',
+  brandSub: '144,0 × 92,0 × 36,0 mm · 144,9 g PA12 · PCB 4L 2-Caras ENIG · €353,75 merc.',
+  drcBadge: '✓ 0 Errores DRC · 141 SMD (2 Caras)',
+  pcbBtnLabel: 'PCB Bot',
+  zRoot: -18.0,
+  zPcbBot: 25.2, zPcbTop: 26.8,
+  zLcd: 27.2,
+  zOring: 19.2, oringR: 1.0, oringHW: (144.0 - 6.0) / 2, oringHH: (92.0 - 6.0) / 2, oringCornerR: 6.2,
+  zBat: 3.7, zGps: 3.6,
+  btnCoords: [[-54.5, 8.0], [-54.5, -20.0], [54.5, 8.0], [54.5, -20.0]],
+  pcbCamPos: [18, -175, 35], pcbCamTgt: [0, 4, 0],
+  icSideLabel: 'Cara Inferior (B.Cu)',
+  icSubLabel: 'PCB 4 Capas ENIG (134 × 82 mm)',
+  icList: ['U1', 'U2', 'U5', 'U6', 'PS1', 'U8', 'U10', 'U12', 'J4', 'J6'],
+} : {
+  ver: 'v1',
+  assetBase: './assets/v1',
+  brandTitle: 'KART DATA LOGGER v1.0 SLIM — Visor 3D',
+  brandSub: '143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · €253,23 merc. (-28 %)',
+  drcBadge: '✓ 0 Errores DRC · 135 SMD Top',
+  pcbBtnLabel: 'PCB Top',
+  zRoot: -14.75,
+  zPcbBot: 16.0, zPcbTop: 17.6,
+  zLcd: 21.4,
+  zOring: 15.7, oringR: 0.75, oringHW: (143.2 - 3.6) / 2, oringHH: (91.2 - 3.6) / 2, oringCornerR: 7.0,
+  zBat: 2.6, zGps: 2.6,
+  btnCoords: [[-54.5, 16.0], [-54.5, -21.0], [54.5, 16.0], [54.5, -21.0]],
+  pcbCamPos: [18, 175, 45], pcbCamTgt: [0, 2, 0],
+  icSideLabel: 'Cara Superior (F.Cu · Top Only)',
+  icSubLabel: 'PCB 4L LeadFree HASL 1-Cara (134 × 82 mm)',
+  icList: ['U1', 'U2', 'U5', 'U6', 'PS1', 'U8', 'U10', 'U7', 'J4', 'J6'],
+};
+
+// Update topbar UI & tab state immediately
+document.getElementById('brand-title').textContent = VER_CFG.brandTitle;
+document.getElementById('brand-sub').textContent = VER_CFG.brandSub;
+document.getElementById('badge-drc').textContent = VER_CFG.drcBadge;
+document.getElementById('btn-cam-pcb').textContent = VER_CFG.pcbBtnLabel;
+document.querySelectorAll('.vtab').forEach((btn) => {
+  btn.classList.toggle('active', btn.dataset.ver === ACTIVE_VER);
+  btn.addEventListener('click', () => {
+    if (btn.dataset.ver === ACTIVE_VER) return;
+    const next = new URLSearchParams(window.location.search);
+    next.set('v', btn.dataset.ver === 'v0' ? '0' : '1');
+    if (targetExplode > 0.05) next.set('explode', targetExplode.toFixed(2));
+    else next.delete('explode');
+    window.location.search = next.toString();
+  });
+});
+
+// ============================================================================
 // 1. MASTER ENGINEERING CATALOG (Real Models, LCSC Codes & CAD Coordinates)
 // ============================================================================
-const PART_CATALOG = {
+const PART_CATALOG = ACTIVE_VER === 'v0' ? {
+  front_housing: {
+    name: 'Carcasa Frontal v0.0 MJF PA12',
+    sub: '144,0 × 92,0 × 16,5 mm · 54,0 g · €17,99',
+    swatch: '#3a4252', tag: 'JLC3DP · PA12', tagClass: 'tag-3d', explodeZ: 46,
+    desc: 'Carcasa frontal histórica Estado 0 (v0.0.0) en MJF PA12 Negro. Incorpora ventana LCD, 7 guías LED, 4 guías cautivas para botones, ranura USB-C lateral y 4 torres de cierre directo sin insertos metálicos.',
+    specs: [
+      ['Versión', 'v0.0.0 (Estado 0 congelado)'],
+      ['Material', 'MJF PA12-HP Nylon Negro (0 % metal)'],
+      ['Masa / Precio real', '54,0 g · €17,99 en JLC3DP'],
+      ['Dimensiones', '144,0 × 92,0 × 16,5 mm (total 36,0 mm)'],
+      ['Sellado', 'Lengüeta compresión junta Ø2,0 mm'],
+    ],
+  },
+  buttons: {
+    name: '4× Botones Cautivos (Guantes)',
+    sub: 'SW1 MENU · SW2 VIEW · SW3 MEM · SW4 PWR',
+    swatch: '#ff5252', tag: 'JLC3DP · PA12', tagClass: 'tag-3d', explodeZ: 68,
+    desc: 'Juego de 4 pulsadores cautivos de 15 × 15 mm con bisel ergonómico para operar con guantes de karting sobre los 4 pulsadores SMD TS-1187A.',
+    specs: [
+      ['Posiciones v0.0', 'SW1/SW3 (±54,5, +8) · SW2/SW4 (±54,5, -20)'],
+      ['Masa / Precio real', '4,7 g totales · €3,50 (4 uds JLC3DP)'],
+      ['Pulsador PCB', '4× XKB TS-1187A-B-A-B (LCSC C318884)'],
+    ],
+  },
+  lcd: {
+    name: 'Pantalla LCD 2,9" Transflectiva',
+    sub: 'ERC240160FS-2 · 240×160 · FPC 25p',
+    swatch: '#94c5a3', tag: 'EXTERNO · BuyDisplay', tagClass: 'tag-ext', explodeZ: 22,
+    desc: 'Pantalla monocromo FSTN transflectiva legible a pleno sol sin retroiluminación (<2 mA). En v0.0 apoya a +0,4 mm sobre F.Cu con la electrónica montada en B.Cu.',
+    specs: [
+      ['Modelo real', 'EastRising ERC240160FS-2 (3,3 V SPI)'],
+      ['Dimensiones', '85,0 × 62,8 × 4,4 mm (Z = 27,2..31,6 mm)'],
+      ['Interfaz', 'SPI 4 hilos + FPC 25p paso 0,5 mm → J6'],
+    ],
+  },
+  pcb: {
+    name: 'PCB 4L ENIG — 2 Caras (141 SMD)',
+    sub: '134 × 82 × 1,6 mm · Standard 2 Caras · €301,83',
+    swatch: '#1f8a4c', tag: 'JLCPCB · v0.0 ENIG', tagClass: 'tag-jlcpcb', explodeZ: 0,
+    desc: 'Placa histórica v0.0.0 de 4 capas ENIG con montaje Standard PCBA a 2 caras (60 líneas LCSC, 141 piezas, BQ24075 + TPS63020 + MAX17048 + W25Q256 32 MB).',
+    specs: [
+      ['Presupuesto real', '€46,66 (5 PCB ENIG) + €255,16 (2 PCBA 2 caras)'],
+      ['MCU + Flash ext.', 'ESP32-S3-N16R8 + Winbond W25Q256 32 MB'],
+      ['Energía', 'BQ24075 + TPS63020 + MAX17048 + AP2112K'],
+      ['Aislamiento EGT', 'PS1 B0303XT + U6 CA-IS3741HB + MAX31856'],
+    ],
+  },
+  oring: {
+    name: 'Junta Tórica Perimetral IP67',
+    sub: 'Cordón silicona Ø2,0 mm · Canal 2,2×1,6 mm',
+    swatch: '#e53935', tag: 'EXTERNO · IP67', tagClass: 'tag-ext', explodeZ: -18,
+    desc: 'Junta perimetral de silicona Ø2,0 mm alojada en el canal de Z = 19,5 mm de la carcasa v0.0.',
+    specs: [['Especificación', 'Cordón silicona Ø2,0 mm · Perímetro ~445 mm']],
+  },
+  battery: {
+    name: 'Batería LiPo 1S 3000 mAh (3 hilos)',
+    sub: 'LP103665 · PCM + NTC 10 kΩ · JST-PH 3p',
+    swatch: '#c0cad6', tag: 'EXTERNO · LiPo 3 hilos', tagClass: 'tag-ext', explodeZ: -32,
+    desc: 'Pack LiPo 3,7 V 3000 mAh con PCM y NTC 10 kΩ integrado (13–15 h de autonomía real de día).',
+    specs: [['Modelo', 'LP103665 3-wire NTC 10K · 65×36×10 mm'], ['Cargador v0.0', 'TI BQ24075 + Fuel Gauge MAX17048']],
+  },
+  gps_patch: {
+    name: 'Antena GPS/GNSS Activa 25×25 mm',
+    sub: 'Taoglas AP.25F.07.0078A · U.FL 78 mm',
+    swatch: '#d9c598', tag: 'EXTERNO · DigiKey', tagClass: 'tag-ext', explodeZ: -32,
+    desc: 'Antena cerámica patch activa 2-stage LNA + SAW para 25 Hz GNSS (GPS+Galileo+GLONASS+BeiDou).',
+    specs: [['Modelo', 'Taoglas AP.25F.07.0078A (25×25×8 mm)'], ['Bias-Tee PCB', '3,3 V vía L_BT (C12100) + R51']],
+  },
+  binders: {
+    name: '2× Conectores IP67 Binder 712 + Cables',
+    sub: 'RPM 3p (Izq) · Temperaturas 4p/7p (Der)',
+    swatch: '#9ca3af', tag: 'EXTERNO · Mouser', tagClass: 'tag-ext', explodeZ: -50,
+    desc: 'Dos conectores circulares M9×0,5 IP67 montados simétricamente en la tapa trasera con latiguillos JST GH.',
+    specs: [['RPM (3p)', 'Binder 09-0408-00-03 → J3_INT'], ['Temps (4p)', 'Binder 09-0412-00-04 → J2A + J2B']],
+  },
+  rear_cover: {
+    name: 'Tapa Trasera v0.0 PA12 + Rosca M8',
+    sub: '144,0 × 92,0 × 19,5 mm · 86,2 g · €30,43',
+    swatch: '#2c3340', tag: 'JLC3DP · PA12', tagClass: 'tag-3d', explodeZ: -70,
+    desc: 'Tapa trasera histórica Estado 0 (19,5 mm de alto para alojar componentes en B.Cu) con rosca ciega ISO M8×1,25 integral en PA12 + 6 nervios.',
+    specs: [
+      ['Masa / Precio real', '86,2 g · €30,43 en JLC3DP'],
+      ['Anclaje volante', 'Rosca helicoidal ciega M8×1,25 × 11,5 mm'],
+    ],
+  },
+} : {
   front_housing: {
     name: 'Carcasa Frontal Slim MJF PA12',
-    sub: '142,4 × 90,4 × 13,5 mm · 37,7 g (-31 %)',
+    sub: '143,2 × 91,2 × 13,5 mm · 40,2 g · €13,82',
     swatch: '#3a4252',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
     explodeZ: 42,
-    desc: 'Carcasa frontal Slim 100 % plástico Nylon PA12 (MJF) optimizada en costes (-31 % volumen frente a v0.0.0). Incorpora ventana LCD elevada (+3,8 mm sobre F.Cu para alojar electrónica en 1 cara), 7 guías LED, 4 guías cautivas para botones (2+2), ranura USB-C en F.Cu y 4 torres de cierre directo sin insertos metálicos.',
+    desc: 'Carcasa frontal Slim v1.0 en MJF PA12 Negro (-25 % masa frente a v0.0, labios DFM ≥1,0 mm). Incorpora ventana LCD elevada (+3,8 mm sobre F.Cu para montaje 1 cara), 7 guías LED, 4 guías cautivas para botones, ranura USB-C en F.Cu y 4 torres de cierre directo sin metal.',
     specs: [
-      ['Archivo STEP', '01_Front_Housing_MJF_PA12.step'],
-      ['Material', 'MJF PA12 Nylon Negro (100 % plástico)'],
-      ['Masa estimada', '37,7 g (37,3 cm³ — vs 54,0 g en v0)'],
+      ['Archivo STL/STEP', '01_Front_Housing_MJF_PA12.stl'],
+      ['Material / Precio real', 'MJF PA12-HP Negro · €13,82 en JLC3DP'],
+      ['Masa estimada', '40,2 g (39,8 cm³ — vs 54,0 g en v0.0)'],
       ['Ventana LCD', '79,0 × 53,0 mm (elevada Z = 21,4..25,8 mm)'],
       ['Ranura USB-C', 'X = -49,0 mm, Z = 19,2 mm (J4 en F.Cu)'],
-      ['Sellado', 'Lengüeta compresión junta tórica Ø1,5 mm'],
+      ['Sellado', 'Lengüeta compresión tórica estándar 135×1,5 mm'],
     ],
   },
   buttons: {
@@ -32,9 +177,9 @@ const PART_CATALOG = {
     explodeZ: 62,
     desc: 'Juego de 4 pulsadores cautivos de 14,8 × 14,8 mm con bisel ergonómico para operar con guantes de karting. Posicionados en Y = +16 / -21 mm para abrir bahías laterales de conectores fuera de la LCD y reducir la altura total de la caja a 29,5 mm.',
     specs: [
-      ['Archivo STEP', '03_Button_Plunger_Set_4x_PA12.step'],
-      ['Posiciones', 'SW1/SW3 (±54,5, +16) · SW2/SW4 (±54,5, -21)'],
-      ['Masa (4 uds)', '4,2 g totales en PA12'],
+      ['Archivo STL/STEP', '03_Button_Plunger_Single_PA12.stl (×4)'],
+      ['Posiciones v1.0', 'SW1/SW3 (±54,5, +16) · SW2/SW4 (±54,5, -21)'],
+      ['Masa / Precio real', '4,2 g totales · €3,50 en JLC3DP'],
       ['Pulsador PCB', '4× XKB TS-1187A-B-A-B (LCSC C318884)'],
       ['Recorrido libre', '0,20 mm nominal sobre actuador 1,5 mm'],
     ],
@@ -46,7 +191,7 @@ const PART_CATALOG = {
     tag: 'EXTERNO · BuyDisplay',
     tagClass: 'tag-ext',
     explodeZ: 20,
-    desc: 'Pantalla monocromo FSTN transflectiva legible a pleno sol sin retroiluminación (<2 mA). En v1.0 va elevada +3,8 mm sobre F.Cu dentro de su cuna integrada para permitir el montaje SMT en 1 sola cara (JLCPCB Economic PCBA) despejando todos los chips bajo la pantalla.',
+    desc: 'Pantalla monocromo FSTN transflectiva legible a pleno sol sin retroiluminación (<2 mA). En v1.0 va elevada +3,8 mm sobre F.Cu dentro de su cuna integrada para permitir el montaje SMT en 1 sola cara despejando todos los chips bajo la pantalla.',
     specs: [
       ['Modelo real', 'EastRising ERC240160FS-2 (3,3 V SPI)'],
       ['Dimensiones', '85,0 × 62,8 × 4,4 mm (Z = 21,4..25,8 mm)'],
@@ -56,15 +201,15 @@ const PART_CATALOG = {
     ],
   },
   pcb: {
-    name: 'PCB 4L 1 Cara — Economic PCBA',
-    sub: '134 × 82 × 1,6 mm · HASL Sin Plomo · 135 SMD Top',
+    name: 'PCB 4L 1 Cara HASL (135 SMD Top)',
+    sub: '134 × 82 × 1,6 mm · Top Only · €213,93 (-29 %)',
     swatch: '#1f8a4c',
-    tag: 'JLCPCB ECONOMIC PCBA',
+    tag: 'JLCPCB · v1.0 1-CARA',
     tagClass: 'tag-jlcpcb',
     explodeZ: 0,
-    desc: 'Placa comercial v1.0 Cost-Down de 4 capas con el 100 % de los componentes SMD en la cara superior F.Cu (0 piezas en B.Cu), desbloqueando JLCPCB Economic PCBA + LeadFree HASL (-50 % coste). Mantiene GPS 25 Hz, IMU BMI270, aislamiento galvánico EGT 1500 V (≥2,5 mm) y 0 errores DRC en KiCad 8.',
+    desc: 'Placa comercial v1.0 Cost-Down de 4 capas LeadFree HASL con el 100 % de los 135 componentes SMD en la cara superior F.Cu (0 piezas en B.Cu, 135/135 verificados en visor 3D JLCPCB). Mantiene GPS 25 Hz, IMU BMI270, aislamiento galvánico EGT 1500 V (≥2,5 mm) y 0 errores DRC.',
     specs: [
-      ['Fabricación', '4L LeadFree HASL · Economic PCBA (Top Only)'],
+      ['Presupuesto real', '€34,95 (5 PCB HASL) + €178,98 (2 PCBA 1 cara)'],
       ['MCU + Flash', 'ESP32-S3-WROOM-1-N16R8 (16 MB Flash interna)'],
       ['GNSS 25 Hz', 'u-blox MAX-M10S-00B (C4153167) + L_BT (C12100)'],
       ['IMU 6 ejes', 'Bosch BMI270 (C2836813) · 3,3 V digital'],
@@ -74,18 +219,18 @@ const PART_CATALOG = {
     ],
   },
   oring: {
-    name: 'Junta Tórica Perimetral IP67',
-    sub: 'Cordón silicona Ø1,5 mm · Canal continuo',
+    name: 'Junta Tórica Estándar 135×1,5 mm',
+    sub: 'Silicona VMQ / NBR · Sin cortar ni pegar',
     swatch: '#e53935',
-    tag: 'EXTERNO · Sellado IP67',
+    tag: 'EXTERNO · IP67',
     tagClass: 'tag-ext',
     explodeZ: -16,
-    desc: 'Cordón continuo de silicona de Ø1,5 mm alojado en el canal perimetral de 1,7 × 1,3 mm de la tapa trasera y comprimido 0,45 mm por la lengüeta de la carcasa frontal para garantizar estanqueidad IP67.',
+    desc: 'Junta tórica circular estándar métrica 135 × 1,5 mm (~€0,50/ud) que encaja pretensada en el canal perimetral de 442,4 mm (1,6 × 1,3 mm, labios DFM 1,00 mm) sin necesidad de cortar ni pegar.',
     specs: [
-      ['Especificación', 'Cordón silicona Ø1,5 mm (Shore 60A)'],
-      ['Perímetro aprox.', '~440 mm (cortar a medida y unir a tope)'],
-      ['Alojamiento', 'Canal 1,7 × 1,3 mm en Z = 16,0 mm'],
-      ['Compresión', '30 % nominal (óptimo estanqueidad estática)'],
+      ['Medida estándar', 'Junta tórica redonda 135 × 1,5 mm (VMQ/NBR)'],
+      ['Alternativa', 'Cordón silicona Ø1,5 mm (442 mm + Loctite 401)'],
+      ['Alojamiento', 'Canal 1,6 × 1,3 mm (labios 1,00 mm) en Z = 16,0 mm'],
+      ['Compresión', '30 % nominal (estanqueidad IP67 estática)'],
     ],
   },
   battery: {
@@ -110,14 +255,12 @@ const PART_CATALOG = {
     swatch: '#d9c598',
     tag: 'EXTERNO · DigiKey / Mouser',
     tagClass: 'tag-ext',
-    explodeZ: -32,
-    desc: 'Antena cerámica patch activa de 2 etapas LNA + filtro SAW para GPS/Galileo/GLONASS/BeiDou a 25 Hz. Alojada en su cuna dedicada de 25,8 × 25,8 mm en la tapa trasera plástica (transparente a RF) y conectada al receptor u-blox MAX-M10S mediante latiguillo coaxial U.FL.',
+    explodeZ: -30,
+    desc: 'Antena cerámica patch activa de 2 etapas LNA + filtro SAW para GPS/Galileo/GLONASS/BeiDou a 25 Hz. Alojada en su cuna dedicada de 25,8 × 25,8 mm en la tapa trasera plástica.',
     specs: [
-      ['Modelo real', 'Taoglas AP.25F.07.0078A (Activa 2-stage)'],
+      ['Modelo real', 'Taoglas AP.25F.07.0078A (o alt. Abracon ~€9)'],
       ['Dimensiones', '25,0 × 25,0 × 8,0 mm (cuna 25,8 × 25,8 mm)'],
-      ['Cable / Conector', 'Coaxial Ø1,13 mm · 78 mm · I-PEX MHF1 (U.FL)'],
       ['Alimentación RF', '3,3 V por coaxial vía L_BT (C12100) + R51'],
-      ['Proveedor', 'DigiKey / Mouser (en stock)'],
     ],
   },
   binders: {
@@ -126,49 +269,49 @@ const PART_CATALOG = {
     swatch: '#9ca3af',
     tag: 'EXTERNO · Mouser / DigiKey',
     tagClass: 'tag-ext',
-    explodeZ: -50,
-    desc: 'Dos conectores circulares subminiatura roscados M9×0,5 IP67 montados simétricamente en la tapa trasera. Se conectan a la cara B.Cu de la PCB mediante latiguillos internos cortos (~5 cm) con conectores JST GH (1,25 mm) para absorber vibraciones y facilitar el mantenimiento.',
+    explodeZ: -48,
+    desc: 'Dos conectores circulares subminiatura roscados M9×0,5 IP67 montados simétricamente en la tapa trasera con latiguillos cortos JST GH hacia la cara F.Cu de la PCB.',
     specs: [
-      ['Conector RPM (3p)', 'Binder 09-0408-00-03 → JST GHR-03V-S (J3_INT)'],
-      ['Conector Temps (4p)', 'Binder 09-0412-00-04 (o 7p 09-0424-00-07)'],
-      ['Latiguillos Temps', '2× JST GHR-02V-S → J2A (EGT iso) y J2B (Agua)'],
-      ['Fijación trasera', 'Alojamientos D-flat M9 en (-46, -19) y (+46, -19)'],
-      ['Estanqueidad', 'IP67 con junta tórica plana contra carcasa'],
+      ['Conector RPM (3p)', 'Binder 09-0408-00-03 → J3_INT (bahía izq)'],
+      ['Conector Temps (4p)', 'Binder 09-0412-00-04 → J2A (EGT) + J2B (Agua)'],
+      ['Alternativa Nivel B', 'Conectores IP67 M9/Weipu (~€8 pareja)'],
     ],
   },
   rear_cover: {
     name: 'Tapa Trasera Slim PA12 + Rosca M8',
-    sub: '142,4 × 90,4 × 16,0 mm · 58,0 g (-34 %)',
+    sub: '143,2 × 91,2 × 16,0 mm · 63,8 g · €21,97',
     swatch: '#2c3340',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
     explodeZ: -64,
-    desc: 'Tapa trasera Slim 100 % Nylon PA12 (-34 % masa frente a v0.0.0 gracias a la cara B.Cu completamente plana). Conserva el jefe monolítico Ø22 mm con 6 nervios radiales y rosca helicoidal ciega ISO M8×1,25 (3 mm de techo macizo estanco, 1,5 mm libre bajo B.Cu).',
+    desc: 'Tapa trasera Slim v1.0 100 % Nylon PA12 (-26 % masa frente a v0.0 gracias a B.Cu plana, con paredes DFM ≥1,0 mm y fondo 2,4 mm). Conserva el jefe monolítico Ø22 mm con 6 nervios radiales y rosca helicoidal ciega ISO M8×1,25.',
     specs: [
-      ['Archivo STEP', '02_Rear_Cover_MJF_PA12.step'],
+      ['Archivo STL/STEP', '02_Rear_Cover_MJF_PA12.stl'],
+      ['Masa / Precio real', '63,8 g (63,2 cm³) · €21,97 en JLC3DP'],
       ['Anclaje volante', 'Rosca helicoidal ciega ISO M8×1,25 × 11,5 mm'],
       ['Refuerzo estructural', 'Base 4,4 mm + jefe Ø22 mm + 6 nervios radiales'],
       ['Cunas integradas', 'LiPo 70,0×38,5 mm + GPS 25,8×25,8 mm'],
       ['Cierre', '4× tornillos plástico Ø2,9×10 mm en H1,H2,H3,H6'],
-      ['Masa estimada', '58,0 g (57,5 cm³ PA12 — vs 88,4 g en v0)'],
     ],
   },
 };
 
 // Detailed descriptions for clicking directly on major PCB ICs
 const IC_DETAILS = {
-  U1:  ['ESP32-S3-WROOM-1-N16R8', 'C2913202', 'MCU Dual-Core 240 MHz + BLE 5.0 + Wi-Fi + 16 MB Flash interna (~12 MB telemetría = 5–8 h a 25 Hz) + 8 MB PSRAM.'],
+  U1:  ['ESP32-S3-WROOM-1-N16R8', 'C2913202', ACTIVE_VER === 'v0' ? 'MCU Dual-Core 240 MHz + BLE 5.0 + Wi-Fi + 16 MB Flash + 8 MB PSRAM.' : 'MCU Dual-Core 240 MHz + BLE 5.0 + Wi-Fi + 16 MB Flash interna (~12 MB telemetría = 5–8 h a 25 Hz) + 8 MB PSRAM.'],
   U2:  ['u-blox MAX-M10S-00B', 'C4153167', 'Receptor GNSS multiconstelación 25 Hz reales (GPS+Galileo+GLONASS+BeiDou) con LNA y filtro SAW internos.'],
   U3:  ['Bosch BMI270', 'C2836813', 'IMU 6 ejes (acelerómetro ±16 g + giroscopio ±2000 °/s) para fuerzas G laterales/longitudinales y mapa de circuito.'],
   U5:  ['MAX31856MUD+', 'C116632', 'Conversor de termopar tipo K (EGT escape hasta 1000 °C) con compensación de unión fría, en isla aislada 1500 V.'],
-  U6:  ['CA-IS3741HB', 'C3647120', 'Aislador digital SPI de 4 canales (3,75 kVrms) cruzando la barrera galvánica horizontal de ≥2,5 mm.'],
+  U6:  ['CA-IS3741HB', 'C3647120', 'Aislador digital SPI de 4 canales (3,75 kVrms) cruzando la barrera galvánica de ≥2,5 mm.'],
   U7:  ['TI ADS1115IDGSR', 'C37593', 'ADC de 16 bits I2C para lectura de precisión de sonda de temperatura de agua (NTC / PT100).'],
-  U8:  ['TP4056-42-ESOP8', 'C16581', 'Cargador LiPo 1S 800 mA Promotional Extended ($0 fee) con monitorización NTC y Power-Path hardware (SS34 + AO3401A).'],
-  U10: ['Silergy SY8089AAC', 'C78988', 'Convertidor Buck 3,3 V / 2 A JLCPCB Basic (eficiencia ~94 %, 1,5 MHz) con $0 fee de montaje.'],
-  PS1: ['Mornsun B0303XT-1WR3', 'C22388256', 'Convertidor DC-DC aislado 3,3 V → 3,3 V (1500 VDC) en bahía derecha fuera de la LCD.'],
-  J4:  ['HRO TYPE-C-31-M-12', 'C165948', 'Conector USB-C 16 pines en cara F.Cu (carga 5 V + programación/debug nativo USB-Serial/JTAG).'],
-  J6:  ['Jushuo AFD01-S25FCC-00', 'C18198547', 'Conector FPC ZIF 25 pines en F.Cu con 36 mm libres delante de la boca para el cable plano de la LCD.'],
-  J5:  ['JST S3B-PH-SM4-TB', 'C265101', 'Conector de batería LiPo 3 pines paso 2,0 mm en bahía izquierda fuera de la LCD (VBAT+, NTC, GND).'],
+  U8:  ACTIVE_VER === 'v0' ? ['TI BQ24075RGTR', 'C15464', 'Cargador LiPo 1S 1,5 A con Power-Path integrado y NTC (v0.0).'] : ['TP4056-42-ESOP8', 'C16581', 'Cargador LiPo 1S 800 mA Promotional Extended ($0 fee) con monitorización NTC y Power-Path hardware (SS34 + AO3401A).'],
+  U9:  ['MAX17048G+T10', 'C2682616', 'Fuel-Gauge I2C ModelGauge (solo en v0.0; sustituido por divisor ADC Basic en v1.0).'],
+  U10: ACTIVE_VER === 'v0' ? ['TI TPS63020DSJR', 'C15483', 'Convertidor Buck-Boost 3,3 V / 3 A (solo en v0.0).'] : ['Silergy SY8089AAC', 'C78988', 'Convertidor Buck 3,3 V / 2 A JLCPCB Basic (eficiencia ~94 %, $0 fee).'],
+  U12: ['Winbond W25Q256JVEIQ', 'C179173', 'Flash NOR QSPI 32 MB externa (solo en v0.0; en v1.0 se usa la Flash interna 16 MB del ESP32-S3).'],
+  PS1: ['Mornsun B0303XT-1WR3', 'C22388256', 'Convertidor DC-DC aislado 3,3 V → 3,3 V (1500 VDC) para alimentar la isla galvánica del sensor EGT.'],
+  J4:  ['HRO TYPE-C-31-M-12', 'C165948', 'Conector USB-C 16 pines reversible (carga 5 V + programación/debug nativo USB-Serial/JTAG).'],
+  J6:  ['Jushuo AFD01-S25FCC-00', 'C18198547', 'Conector FPC ZIF 25 pines paso 0,5 mm para la LCD con 36 mm libres delante de la boca.'],
+  J5:  ['JST S3B-PH-SM4-TB', 'C265101', 'Conector de batería LiPo 3 pines paso 2,0 mm (Pin 1: VBAT+, Pin 2: NTC 10k, Pin 3: GND).'],
   TP_DBG: ['Header Debug 6P (DNP)', 'DNP', '6 taladros 2,54 mm despejados sobre LED2 (3V3, TX0, RX0, GND, EN, GPIO0/BOOT) como consola serie de respaldo.'],
 };
 
@@ -230,7 +373,7 @@ scene.add(grid);
 // CAD (X, Y, Z) -> Three.js (X, Z - 18, -Y)
 const assemblyRoot = new THREE.Group();
 assemblyRoot.rotation.x = -Math.PI / 2;
-assemblyRoot.position.set(0, -14.75, 0);
+assemblyRoot.position.set(0, VER_CFG.zRoot, 0);
 scene.add(assemblyRoot);
 
 // ============================================================================
@@ -357,10 +500,10 @@ function createLcdCanvasTexture() {
   return tex;
 }
 
-// Build LCD 2.9" + FPC Ribbon Cable (v1.0 elevated Z = 21.4 .. 25.8 mm, center (0, -6))
+// Build LCD 2.9" + FPC Ribbon Cable
 function buildLcdAssembly() {
   const g = registerGroup('lcd');
-  const lcdZ = 21.4; // PCB_TOP (17.6) + 3.8 mm clearance over F.Cu SMD!
+  const lcdZ = VER_CFG.zLcd;
   const cx = 0, cy = -6.0;
 
   // Metallic reflector frame (85.0 x 62.8 x 4.4 mm)
@@ -407,10 +550,10 @@ function buildLcdAssembly() {
   tagPickable(g, 'lcd');
 }
 
-// Build PCB 4-Layer HASL (100% Single-Sided F.Cu Economic PCBA!)
+// Build PCB 4-Layer (v0.0 2-Sided ENIG or v1.0 1-Sided HASL)
 function buildPcbAssembly(topTex, botTex, components) {
   const g = registerGroup('pcb');
-  const pcbZBot = 16.0, pcbH = 1.6, pcbZTop = 17.6;
+  const pcbZBot = VER_CFG.zPcbBot, pcbH = 1.6, pcbZTop = VER_CFG.zPcbTop;
 
   // FR4 PCB substrate with rounded 4 mm corners & 6 mounting holes
   const shape = makeRoundedRectShape(134.0, 82.0, 4.0);
@@ -595,10 +738,10 @@ function buildPcbAssembly(topTex, botTex, components) {
   }
 }
 
-// Build IP67 Silicone O-Ring sitting in the slim rear cover groove (Z = 15.7 mm)
+// Build IP67 Silicone O-Ring sitting in the rear cover groove
 function buildORing() {
   const g = registerGroup('oring');
-  const hw = (142.4 - 3.4) / 2, hh = (90.4 - 3.4) / 2, r = 6.7;
+  const hw = VER_CFG.oringHW, hh = VER_CFG.oringHH, r = VER_CFG.oringCornerR;
   const pts = [];
   const segs = 12;
   const corners = [
@@ -610,12 +753,12 @@ function buildORing() {
   for (const [cx, cy, a0, a1] of corners) {
     for (let i = 0; i <= segs; i++) {
       const a = a0 + (a1 - a0) * (i / segs);
-      pts.push(new THREE.Vector3(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 15.7));
+      pts.push(new THREE.Vector3(cx + Math.cos(a) * r, cy + Math.sin(a) * r, VER_CFG.zOring));
     }
   }
   const curve = new THREE.CatmullRomCurve3(pts, true);
   const tube = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 140, 0.75, 12, true),
+    new THREE.TubeGeometry(curve, 140, VER_CFG.oringR, 12, true),
     new THREE.MeshStandardMaterial({ color: 0xe53935, roughness: 0.45, metalness: 0.05 })
   );
   g.add(tube);
@@ -625,7 +768,7 @@ function buildORing() {
 // Build LiPo 103665 Battery Pack (65 x 36 x 10 mm) with 3-wire JST-PH cable
 function buildBattery() {
   const g = registerGroup('battery');
-  const bx = 7.0, by = 14.0, bz = 2.4;
+  const bx = 7.0, by = 14.0, bz = VER_CFG.zBat;
 
   // Brushed silver LiPo pouch
   const pouch = new THREE.Mesh(
@@ -681,7 +824,7 @@ function buildBattery() {
 // Build Active Taoglas AP.25F.07.0078A GPS Patch (25 x 25 x 8 mm) + Coax U.FL
 function buildGpsPatch() {
   const g = registerGroup('gps_patch');
-  const gx = -44.5, gy = 19.0, gz = 2.4;
+  const gx = -44.5, gy = 19.0, gz = VER_CFG.zGps;
 
   // LNA PCB bottom shield
   const lna = new THREE.Mesh(
@@ -818,17 +961,18 @@ const loadTex = (url) => new Promise((res, rej) => texLoader.load(url, res, unde
 async function initAssembly() {
   const status = document.getElementById('loader-status');
   try {
-    status.textContent = 'Cargando mallas STL OpenCASCADE (MJF PA12)…';
+    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER.toUpperCase()} MJF PA12)…`;
+    const base = VER_CFG.assetBase;
     const [frontGeo, rearGeo, btnGeo, topTex, botTex, compsResp] = await Promise.all([
-      loadSTL('./assets/front_housing.stl'),
-      loadSTL('./assets/rear_cover.stl'),
-      loadSTL('./assets/button_single.stl'),
-      loadTex('./assets/pcb_top.png'),
-      loadTex('./assets/pcb_bot.png'),
-      fetch('./assets/pcb_components.json'),
+      loadSTL(`${base}/front_housing.stl`),
+      loadSTL(`${base}/rear_cover.stl`),
+      loadSTL(`${base}/button_single.stl`),
+      loadTex(`${base}/pcb_top.png`),
+      loadTex(`${base}/pcb_bot.png`),
+      fetch(`${base}/pcb_components.json`),
     ]);
     const comps = await compsResp.json();
-    status.textContent = 'Ensamblando 141 componentes SMD y módulos internos…';
+    status.textContent = `Ensamblando ${comps.length - 1} componentes SMD y módulos internos…`;
 
     frontGeo.computeVertexNormals();
     rearGeo.computeVertexNormals();
@@ -848,7 +992,7 @@ async function initAssembly() {
       color: 0x3b4454, roughness: 0.48, metalness: 0.12
     });
     const btnsGroup = registerGroup('buttons');
-    const btnCoords = [[-54.5, 16.0], [-54.5, -21.0], [54.5, 16.0], [54.5, -21.0]];
+    const btnCoords = VER_CFG.btnCoords;
     for (const [bx, by] of btnCoords) {
       const bm = new THREE.Mesh(btnGeo, btnMat.clone());
       bm.position.set(bx, by, 0);
@@ -930,7 +1074,7 @@ function setCameraPreset(mode, instant = false) {
     iso:   [new THREE.Vector3(170, 128, 198), new THREE.Vector3(0, -4, 0)],
     front: [new THREE.Vector3(0, 230, 18),    new THREE.Vector3(0, 0, 0)],
     rear:  [new THREE.Vector3(0, -235, -18),  new THREE.Vector3(0, -10, 0)],
-    pcb:   [new THREE.Vector3(18, 175, 45),   new THREE.Vector3(0, 2, 0)],
+    pcb:   [new THREE.Vector3(...VER_CFG.pcbCamPos), new THREE.Vector3(...VER_CFG.pcbCamTgt)],
     side:  [new THREE.Vector3(235, 18, 0),    new THREE.Vector3(0, -4, 0)],
   };
   const [p, t] = presets[mode] || presets.iso;
@@ -980,7 +1124,7 @@ function buildSidebar() {
   sep.textContent = 'Integrados Clave (PCB)';
   list.appendChild(sep);
 
-  for (const ref of ['U1', 'U2', 'U5', 'U6', 'PS1', 'U8', 'U10', 'U7', 'J4', 'J6']) {
+  for (const ref of VER_CFG.icList) {
     const [title, lcsc] = IC_DETAILS[ref];
     const row = document.createElement('div');
     row.className = 'part-item';
@@ -989,7 +1133,7 @@ function buildSidebar() {
       <span class="part-swatch" style="background:#eab308"></span>
       <div class="part-meta">
         <div class="part-name">${ref} · ${title}</div>
-        <div class="part-sub">LCSC ${lcsc} · Cara Top (F.Cu)</div>
+        <div class="part-sub">LCSC ${lcsc} · ${VER_CFG.icSideLabel}</div>
       </div>
     `;
     row.addEventListener('click', () => {
@@ -1024,8 +1168,8 @@ function updateInspector(partId, icRef = null) {
     specsEl.innerHTML = [
       ['Designador PCB', icRef],
       ['Código LCSC', lcsc],
-      ['Capa montaje', 'Cara Superior (F.Cu · Top Only)'],
-      ['Subensamblaje', 'PCB 4L HASL Economic PCBA (134 × 82 mm)'],
+      ['Capa montaje', VER_CFG.icSideLabel],
+      ['Subensamblaje', VER_CFG.icSubLabel],
     ].map(([k, v]) => `<div class="spec-row"><span class="spec-k">${k}</span><span class="spec-v">${v}</span></div>`).join('');
   } else {
     tagEl.textContent = info.tag;

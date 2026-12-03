@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kart Data Logger v1.0 Slim — Visor 3D Interactivo & Despiece</title>
+  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 / v1.0)</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -25,14 +25,23 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1>KART DATA LOGGER v1.0 SLIM — Visor 3D</h1>
-        <span>142,4 × 90,4 × 29,5 mm · 99,9 g PA12 · PCB 4L 1-Cara Economic · 25 Hz GNSS</span>
+        <h1 id="brand-title">KART DATA LOGGER v1.0 SLIM — Visor 3D</h1>
+        <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · €273,28 carrito</span>
       </div>
     </div>
+    <div class="version-tabs" role="tablist" aria-label="Versión de hardware">
+      <button class="vtab" id="tab-v0" data-ver="v0" role="tab">
+        <span class="vtab-name">v0.0 · Estado 0</span>
+        <span class="vtab-meta">36 mm · 2 caras ENIG · €354</span>
+      </button>
+      <button class="vtab active" id="tab-v1" data-ver="v1" role="tab">
+        <span class="vtab-name">v1.0 · Slim Cost-Down</span>
+        <span class="vtab-meta">29,5 mm · 1 cara HASL · €253</span>
+      </button>
+    </div>
     <div class="top-badges">
-      <div class="badge green">✓ 0 Errores DRC · 135 SMD Top</div>
-      <div class="badge blue">✓ 16/16 Fit 3D = 0,00 mm³</div>
-      <div class="badge">Clic en pieza = Inspeccionar · Doble clic = Explotar</div>
+      <div class="badge green" id="badge-drc">✓ 0 Errores DRC · 135 SMD Top</div>
+      <div class="badge blue" id="badge-fit">✓ 16/16 Fit 3D = 0,00 mm³</div>
     </div>
   </header>
 
@@ -78,7 +87,7 @@
     <button class="btn cam-btn" data-cam="iso">Isométrica</button>
     <button class="btn cam-btn" data-cam="front">Frontal</button>
     <button class="btn cam-btn" data-cam="rear">Trasera M8</button>
-    <button class="btn cam-btn" data-cam="pcb">PCB Top</button>
+    <button class="btn cam-btn" id="btn-cam-pcb" data-cam="pcb">PCB Top</button>
     <button class="btn cam-btn" data-cam="side">Perfil</button>
   </div>
 

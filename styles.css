@@ -71,6 +71,35 @@ header.topbar {
 .brand h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.4px; }
 .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 1px; }
 
+/* Hardware Version Switcher Tabs (v0.0 vs v1.0) */
+.version-tabs {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 4px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 4px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+.vtab {
+  appearance: none; border: 1px solid transparent; background: transparent;
+  color: var(--muted); cursor: pointer; text-align: left;
+  padding: 6px 12px; border-radius: 9px;
+  transition: all 0.18s ease;
+  display: flex; flex-direction: column; gap: 1px;
+}
+.vtab:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+.vtab.active {
+  background: rgba(0, 210, 133, 0.16);
+  border-color: rgba(0, 210, 133, 0.50);
+  color: var(--text);
+  box-shadow: 0 0 14px rgba(0, 210, 133, 0.15);
+}
+.vtab-name { font-size: 12px; font-weight: 700; letter-spacing: 0.2px; }
+.vtab.active .vtab-name { color: var(--accent); }
+.vtab-meta { font-size: 10px; opacity: 0.82; }
+
 .top-badges {
   pointer-events: auto;
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
