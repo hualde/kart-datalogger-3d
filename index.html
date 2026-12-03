@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.4)</title>
+  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.5)</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -17,7 +17,7 @@
 <body>
   <div id="loader">
     <div class="spinner"></div>
-    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.4 Slim</div>
+    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.5 Slim</div>
     <div class="loader-sub" id="loader-status">Inicializando mallas MJF PA12 (109,1 g, ojal RPM + ranura FPC) y PCB 1 Cara Top…</div>
   </div>
 
@@ -25,7 +25,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1 id="brand-title">KART DATA LOGGER v1.4 SLIM — Visor 3D</h1>
+        <h1 id="brand-title">KART DATA LOGGER v1.5 SLIM — Visor 3D</h1>
         <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Ojal RPM 13×5,5 + 2× Binder 4p · 145 SMD</span>
       </div>
     </div>
@@ -50,13 +50,17 @@
         <span class="vtab-name">v1.3 · FPC</span>
         <span class="vtab-meta">J6 Top + DW01A</span>
       </button>
-      <button class="vtab active" id="tab-v14" data-ver="v14" role="tab">
-        <span class="vtab-name">v1.4 · Final</span>
+      <button class="vtab" id="tab-v14" data-ver="v14" role="tab">
+        <span class="vtab-name">v1.4 · RPM</span>
         <span class="vtab-meta">RPM AiM/Alfano · 2×4p</span>
       </button>
-      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.4">
+      <button class="vtab active" id="tab-v15" data-ver="v15" role="tab">
+        <span class="vtab-name">v1.5 · Final</span>
+        <span class="vtab-meta">Comparador RPM + NTC carga</span>
+      </button>
+      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.5">
         <span class="vtab-name">📋 Cambios</span>
-        <span class="vtab-meta">v0→v1.4</span>
+        <span class="vtab-meta">v0→v1.5</span>
       </button>
       <button class="vtab vtab-price" id="btn-open-price" type="button" title="Ver desglose de precios y escalado v1.4 para 1, 100 y 1000 unidades">
         <span class="vtab-name">💶 Precios</span>
@@ -102,12 +106,27 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-jlcpcb">EVOLUCIÓN DE INGENIERÍA · COST-DOWN NIVEL A + B</span>
-          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 (Final)</h2>
+          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 (Final)</h2>
         </div>
         <button class="insp-close" id="btn-close-diff" title="Cerrar (Esc)">✕</button>
       </div>
 
       <div class="modal-body">
+        <h3 class="diff-sec-title">v1.4 → v1.5 · Correcciones eléctricas: comparador RPM + NTC de carga (<code>hw-v1.5</code>)</h3>
+        <table class="diff-table">
+          <thead>
+            <tr><th>#</th><th>Corrección</th><th>Implementación v1.5</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Comparador RPM se enclavaba</strong></td><td class="delta-good">Señal a <code>IN−</code>, referencia <code>R38/R39</code> a <code>IN+</code>, histéresis <code>R40 470 kΩ</code> sobre la referencia: disparo <code>0,357 V</code> / rearme <code>0,294 V</code> (63 mV). <code>C27</code> → <code>1 nF</code>. <code>RPM_PULSE</code> activa-baja</td></tr>
+            <tr><td>2</td><td><strong>RPM falsas en caliente</strong></td><td class="delta-good"><code>D2 BAT54S</code> → <code>BAV99</code> (<code>C2500</code>): fuga ~50 nA en vez de 0,5–1 µA sobre <code>R36 1 MΩ</code></td></tr>
+            <tr><td>3</td><td><strong>Carga LiPo sin protección térmica</strong></td><td class="delta-good">NTC en placa <code>TH1</code> 10 kΩ B3435 (<code>C13564</code>) + <code>R3 5,6 kΩ</code> → <code>TP4056.TEMP</code>: carga solo entre ≈ 5 y 47 °C</td></tr>
+            <tr><td>4</td><td><strong>Ramal muerto VBUS</strong></td><td class="delta-good">Eliminadas 4 pistas + 2 vías sin destino</td></tr>
+            <tr><td>5</td><td><strong>Revisión pin a pin independiente</strong></td><td class="delta-good"><code>U7</code> VDD → <code>3V3_ANA</code>; desplazador <code>Q8 2N7002</code> + <code>R58</code> para los SK6812; <code>R42</code> → 0805; desacoplo 100 nF en <code>U4</code>, <code>U5</code>, <code>U6</code></td></tr>
+            <tr><td>6</td><td><strong>Lámina estilo MyChron5</strong></td><td class="delta-good">Teclas <code>MENU/«</code>, <code>»/OFF</code>, <code>MEM/OK</code>, <code>ON/VIEW</code> y LEDs de alarma <code>1</code>/<code>2</code></td></tr>
+            <tr class="row-total"><td></td><td><strong>Verificación v1.5</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 60 líneas / 155 SMD · carcasa = v1.4</strong></td></tr>
+          </tbody>
+        </table>
         <h3 class="diff-sec-title">v1.3 → v1.4 · Entrada RPM sin contacto (AiM / Alfano) + 2× Binder 4p independientes (<code>hw-v1.4</code>)</h3>
         <table class="diff-table">
           <thead>
@@ -318,7 +337,8 @@
         <button class="btn" id="btn-diff-go-v11">Ver v1.1 (Corregida) en 3D</button>
         <button class="btn" id="btn-diff-go-v12">Ver v1.2 (Auditada) en 3D</button>
         <button class="btn" id="btn-diff-go-v13">Ver v1.3 (FPC) en 3D</button>
-        <button class="btn primary" id="btn-diff-go-v14">Ver v1.4 (Final) en 3D</button>
+        <button class="btn" id="btn-diff-go-v14">Ver v1.4 (RPM) en 3D</button>
+        <button class="btn primary" id="btn-diff-go-v15">Ver v1.5 (Final) en 3D</button>
         <button class="btn" id="btn-diff-done">Cerrar</button>
       </div>
     </div>

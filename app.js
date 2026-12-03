@@ -12,9 +12,10 @@ const ACTIVE_VER = (_vParam === '0' || _vParam === 'v0') ? 'v0'
   : (_vParam === '11' || _vParam === 'v11' || _vParam === '1.1') ? 'v11'
   : (_vParam === '12' || _vParam === 'v12' || _vParam === '1.2') ? 'v12'
   : (_vParam === '13' || _vParam === 'v13' || _vParam === '1.3') ? 'v13'
-  : 'v14'; // por defecto: última revisión hardware v1.4
-const VER_PARAM = { v0: '0', v1: '1', v11: '11', v12: '12', v13: '13', v14: '14' };
-const IS_V1X = ACTIVE_VER === 'v11' || ACTIVE_VER === 'v12' || ACTIVE_VER === 'v13' || ACTIVE_VER === 'v14';
+  : (_vParam === '14' || _vParam === 'v14' || _vParam === '1.4') ? 'v14'
+  : 'v15'; // por defecto: última revisión hardware v1.5
+const VER_PARAM = { v0: '0', v1: '1', v11: '11', v12: '12', v13: '13', v14: '14', v15: '15' };
+const IS_V1X = ACTIVE_VER === 'v11' || ACTIVE_VER === 'v12' || ACTIVE_VER === 'v13' || ACTIVE_VER === 'v14' || ACTIVE_VER === 'v15';
 
 const VER_CFG = ACTIVE_VER === 'v0' ? {
   ver: 'v0',
@@ -52,7 +53,18 @@ const VER_CFG = ACTIVE_VER === 'v0' ? {
   icList: ['U1', 'U2', 'U5', 'U6', 'PS1', 'U8', 'U10', 'U7', 'J4', 'J6'],
 };
 // v1.1/v1.2 = misma mecánica Slim que v1.0; v1.3 = frontal ranura FPC; v1.4 = trasera ojal RPM + 2× Binder 4p
-if (ACTIVE_VER === 'v14') {
+if (ACTIVE_VER === 'v15') {
+  Object.assign(VER_CFG, {
+    ver: 'v15',
+    assetBase: './assets/v15',
+    meshBase: './assets/v1',
+    frontMesh: './assets/v13/front_housing.stl',
+    rearMesh: './assets/v14/rear_cover.stl',
+    brandTitle: 'KART DATA LOGGER v1.5 SLIM — Visor 3D',
+    brandSub: '143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Comparador RPM corregido + NTC de carga en placa (TH1)',
+    drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 155 SMD Top (60 lín.)',
+  });
+} else if (ACTIVE_VER === 'v14') {
   Object.assign(VER_CFG, {
     ver: 'v14',
     assetBase: './assets/v14',
@@ -142,6 +154,10 @@ document.getElementById('btn-diff-go-v13').addEventListener('click', () => {
   if (ACTIVE_VER === 'v13') { setDiffModal(false); return; }
   window.location.search = '?v=13&explode=1';
 });
+document.getElementById('btn-diff-go-v15').addEventListener('click', () => {
+  if (ACTIVE_VER === 'v15') { setDiffModal(false); return; }
+  window.location.search = '?v=15&explode=1';
+});
 document.getElementById('btn-diff-go-v14').addEventListener('click', () => {
   if (ACTIVE_VER === 'v14') { setDiffModal(false); return; }
   window.location.search = '?v=14&explode=1';
@@ -192,7 +208,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   buttons: {
     name: '4× Botones Cautivos (Guantes)',
-    sub: 'SW1 MENU · SW2 VIEW · SW3 MEM · SW4 PWR',
+    sub: 'SW1 MENU/« · SW2 »/OFF · SW3 MEM/OK · SW4 ON/VIEW',
     swatch: '#ff5252', tag: 'JLC3DP · PA12', tagClass: 'tag-3d', explodeZ: 68,
     desc: 'Juego de 4 pulsadores cautivos de 15 × 15 mm con bisel ergonómico para operar con guantes de karting sobre los 4 pulsadores SMD TS-1187A.',
     specs: [
@@ -294,7 +310,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   buttons: {
     name: '4× Botones Cautivos (Guantes)',
-    sub: 'SW1 MENU · SW2 VIEW · SW3 MEM · SW4 PWR',
+    sub: 'SW1 MENU/« · SW2 »/OFF · SW3 MEM/OK · SW4 ON/VIEW',
     swatch: '#ff5252',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
@@ -706,14 +722,14 @@ function buildFrontLens() {
   ctx.fillStyle = 'rgba(235, 242, 248, 0.88)';
   ctx.font = 'bold 20px sans-serif';
   ctx.textAlign = 'center';
-  const btnLabels = ['MENU', 'VIEW', 'MEM', 'ON/OFF'];
+  const btnLabels = ['MENU/«', '»/OFF', 'MEM/OK', 'ON/VIEW']; // textos de teclado estilo MyChron5 (izq. arriba, izq. abajo, der. arriba, der. abajo)
   VER_CFG.btnCoords.forEach(([bx, by], i) => {
     ctx.fillText(btnLabels[i], px(bx), py(by - 10.6));
   });
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = 'rgba(196, 223, 59, 0.85)';
-  ctx.fillText('H2O', px(ledX[0][0]), py(ledX[0][1] - 4.4));
-  ctx.fillText('EGT', px(ledX[6][0]), py(ledX[6][1] - 4.4));
+  ctx.fillText('1', px(ledX[0][0]), py(ledX[0][1] - 4.4)); // LED de alarma 1
+  ctx.fillText('2', px(ledX[6][0]), py(ledX[6][1] - 4.4)); // LED de alarma 2
   ctx.fillStyle = 'rgba(220, 228, 238, 0.72)';
   ctx.font = 'bold 17px monospace';
   ctx.fillText('KART DATA LOGGER · IP67', px(0), py(-36.2));
@@ -1226,7 +1242,7 @@ const loadTex = (url) => new Promise((res, rej) => texLoader.load(url, res, unde
 async function initAssembly() {
   const status = document.getElementById('loader-status');
   try {
-    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER === 'v14' ? 'V1.4' : ACTIVE_VER === 'v13' ? 'V1.3' : ACTIVE_VER === 'v12' ? 'V1.2' : ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
+    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER === 'v15' ? 'V1.5' : ACTIVE_VER === 'v14' ? 'V1.4' : ACTIVE_VER === 'v13' ? 'V1.3' : ACTIVE_VER === 'v12' ? 'V1.2' : ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
     const base = VER_CFG.assetBase;
     const meshBase = VER_CFG.meshBase || base;
     const [frontGeo, rearGeo, btnGeo, topTex, botTex, compsResp] = await Promise.all([
