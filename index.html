@@ -54,9 +54,9 @@
         <span class="vtab-name">📋 Cambios</span>
         <span class="vtab-meta">v0→v1.3</span>
       </button>
-      <button class="vtab vtab-price" id="btn-open-price" type="button" title="Ver comparativa de precios, BOM externo y escalado por volumen">
+      <button class="vtab vtab-price" id="btn-open-price" type="button" title="Ver desglose de precios y escalado v1.3 para 1, 100 y 1000 unidades">
         <span class="vtab-name">💶 Precios</span>
-        <span class="vtab-meta">Escalado 2→100</span>
+        <span class="vtab-meta">v1.3 · 1 / 100 / 1k</span>
       </button>
     </div>
     <div class="top-badges">
@@ -306,141 +306,136 @@
     </div>
   </div>
 
-  <!-- Dedicated Pricing & Volume Scaling Modal -->
+  <!-- Dedicated Pricing & Volume Scaling Modal (v1.3 only: 1 / 100 / 1000 uds) -->
   <div class="modal-backdrop hidden" id="price-modal" role="dialog" aria-modal="true" aria-labelledby="price-modal-title">
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <span class="insp-tag tag-3d">PRESUPUESTOS REALES · ESCALADO COMERCIAL 2 → 100 UDS</span>
-          <h2 id="price-modal-title">Precios, BOM Externo y Escalado por Volumen (v0.0 vs v1.0 vs v1.3)</h2>
+          <span class="insp-tag tag-3d">KART DATA LOGGER v1.3 · ESCALADO COMERCIAL 1 / 100 / 1000 UDS</span>
+          <h2 id="price-modal-title">Precios y Escalado por Volumen — Revisión v1.3</h2>
         </div>
         <button class="insp-close" id="btn-close-price" title="Cerrar (Esc)">✕</button>
       </div>
 
       <div class="modal-body">
         <div class="kpi-strip">
-          <div class="kpi-box green">
-            <div class="kpi-label">Prototipo en Casa (v1.0 / v1.3)</div>
-            <div class="kpi-val">€273,28 <small>~€280 v1.3</small></div>
-            <div class="kpi-sub">5 PCB + 2 PCBA + 1 Caja + envío</div>
+          <div class="kpi-box">
+            <div class="kpi-label">1 ud (Prototipo v1.3)</div>
+            <div class="kpi-val">€240,29</div>
+            <div class="kpi-sub">Unidad central (prorrateo JLCPCB)</div>
           </div>
           <div class="kpi-box blue">
-            <div class="kpi-label">Unidad Central (50–100 uds)</div>
-            <div class="kpi-val">€111 – €129</div>
-            <div class="kpi-sub">Completa con externos Premium</div>
+            <div class="kpi-label">100 uds (Serie Piloto)</div>
+            <div class="kpi-val">€110,80 <small>/ €98,60 B</small></div>
+            <div class="kpi-sub">Premium / Cost-Down Nivel B</div>
+          </div>
+          <div class="kpi-box green">
+            <div class="kpi-label">1000 uds (Serie Industrial)</div>
+            <div class="kpi-val">€76,25 <small>/ €67,15 B</small></div>
+            <div class="kpi-sub">Con molde plástico: ~€57–66 / ud</div>
           </div>
           <div class="kpi-box warn">
-            <div class="kpi-label">Opción Cost-Down Nivel B</div>
-            <div class="kpi-val">€99 – €116</div>
-            <div class="kpi-sub">Misma función (GPS/conector alt.)</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">Margen Bruto Hardware</div>
-            <div class="kpi-val">75 – 81 %</div>
+            <div class="kpi-label">Margen Bruto (100–1000 uds)</div>
+            <div class="kpi-val">75 – 87 %</div>
             <div class="kpi-sub">Frente a PVP segmento €450–650</div>
           </div>
         </div>
 
-        <h3 class="diff-sec-title">1. Pedido Prototipo Unificado JLCPCB + JLC3DP (5× PCB + 2× PCBA + 1× Carcasa)</h3>
+        <h3 class="diff-sec-title">Desglose Completo v1.3 y Escalado (1 ud · 100 uds · 1000 uds)</h3>
         <table class="diff-table">
           <thead>
             <tr>
-              <th>Partida</th>
-              <th>v0.0.0 (Real)</th>
-              <th>v1.0.0 (Real)</th>
-              <th>v1.3 (Estimado)</th>
-              <th>Ahorro vs v0.0</th>
+              <th>Bloque / Componente v1.3 (€ / unidad)</th>
+              <th>1 ud (Prototipo)</th>
+              <th>100 uds (Serie)</th>
+              <th>1000 uds (Industrial)</th>
+              <th>Detalle técnico / Proveedor</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>PCB 4 capas (5 uds)</td>
-              <td>€46,66 (ENIG)</td>
-              <td>€34,95 (HASL)</td>
-              <td>€34,95 (HASL)</td>
-              <td class="delta-good">-€11,71 (-25,1 %)</td>
+              <td>PCB 4L HASL + PCBA Top (57 lín. / 146 SMD) + envío</td>
+              <td>~€120,00 <sup>*</sup></td>
+              <td>~€45,00</td>
+              <td>~€31,00</td>
+              <td>JLCPCB Standard Top Only (<code>C2911767</code>, <code>DW01A</code>, <code>ESP32-S3</code>, <code>MAX-M10S</code>)</td>
             </tr>
             <tr>
-              <td>Standard PCBA (2 uds)</td>
-              <td>€255,16 (2 caras · 60 lín.)</td>
-              <td>€178,98 (Top · 48 lín.)</td>
-              <td>~€185–187 (Top · 57 lín.)</td>
-              <td class="delta-good">-€68 a -€76 (-27 %)</td>
+              <td>Carcasa Slim 29,5 mm (108,1 g · ranura FPC · 0 % metal)</td>
+              <td>€39,29</td>
+              <td>~€23,00</td>
+              <td>~€14,50 <sup>**</sup></td>
+              <td>JLC3DP MJF PA12-HP Negro (<code>Front €13,82</code> + <code>Rear €21,97</code> + <code>4×Btn €3,50</code>)</td>
             </tr>
             <tr>
-              <td>Carcasa PA12-HP (1 ud)</td>
-              <td>€51,92 (144,9 g · 36 mm)</td>
-              <td>€39,29 (108,2 g · 29,5 mm)</td>
-              <td>~€39,29 (108,1 g · ranura FPC)</td>
-              <td class="delta-good">-€12,63 (-24,3 %)</td>
+              <td>Pantalla LCD 3,4" FSTN Amarillo-Verde <code>ERC240160FYG-2</code></td>
+              <td>€15,50</td>
+              <td>€10,20</td>
+              <td>€8,20</td>
+              <td>BuyDisplay / EastRising (FPC 25p + conector backlight 2p)</td>
             </tr>
             <tr>
-              <td>Envío consolidado a España</td>
-              <td>€24,54 (solo PCB)</td>
-              <td>€20,05 (todo junto, 1,29 kg)</td>
-              <td>€20,05 (todo junto)</td>
-              <td class="delta-good">-€4,49+</td>
+              <td>Batería LiPo <code>LP103665</code> 3000 mAh + NTC 10k + JST-PH 3p</td>
+              <td>€13,00</td>
+              <td>€6,50</td>
+              <td>€4,60</td>
+              <td>Formato 10×36×65 mm · 13–15 h autonomía (EEMB / PKCELL / OEM)</td>
+            </tr>
+            <tr>
+              <td>Antena GPS/GNSS activa 25×25 U.FL (<code>Taoglas AP.25F</code>)</td>
+              <td>€14,00</td>
+              <td>€8,50</td>
+              <td>€6,20</td>
+              <td>Mouser / DigiKey (Alt. Cost-Down Nivel B: €7,00 → €4,50 → €3,10)</td>
+            </tr>
+            <tr>
+              <td>2× Binder panel IP67 (<code>09-0408</code> + <code>09-0424</code>) + JST GH</td>
+              <td>€24,50</td>
+              <td>€13,70</td>
+              <td>€9,80</td>
+              <td>Panel 3p RPM + 7p MyChron5 + <code>AGHGH28K</code> (Alt. Weipu/M9: €8 → €5,50 → €3,80)</td>
+            </tr>
+            <tr>
+              <td>Carátula Lexan 1 mm + 7× PMMA + tórica <code>135×1,5</code> + tornillos</td>
+              <td>€14,00</td>
+              <td>€3,90</td>
+              <td>€1,95</td>
+              <td>Lexan <code>3M 468MP</code> + 7 guías luz + tórica VMQ + 4× Ø2,9×10 + M8 + tapón USB</td>
             </tr>
             <tr class="row-total">
-              <td><strong>TOTAL PUESTO EN CASA</strong></td>
-              <td><strong>~€378,29+</strong></td>
-              <td><strong>€273,28</strong></td>
-              <td><strong>~€279 – €281</strong></td>
-              <td class="delta-good"><strong>~-€98 a -€105 (-26 a -28 %)</strong></td>
-            </tr>
-          </tbody>
-        </table>
-
-        <h3 class="diff-sec-title">2. Escalado de Coste Unitario por Lote (Unidad Central Completa Lista para Usar)</h3>
-        <table class="diff-table">
-          <thead>
-            <tr>
-              <th>Bloque (€ / unidad)</th>
-              <th>v0.0 (2 uds)</th>
-              <th>v1.3 (2 uds)</th>
-              <th>v1.3 (10 uds)</th>
-              <th>v1.3 (25 uds)</th>
-              <th>v1.3 (50 uds)</th>
-              <th>v1.3 (100 uds)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>PCB 4L + PCBA (+ envío prorrateado)</td><td>€163,19</td><td>~€120,00</td><td>~€73,50</td><td>~€60,00</td><td>~€53,00</td><td>~€45,00</td></tr>
-            <tr><td>Carcasa MJF PA12-HP (100 % plástico)</td><td>€51,92</td><td>€39,29</td><td>~€31,00</td><td>~€28,00</td><td>~€26,00</td><td>~€23,00</td></tr>
-            <tr><td>LCD 3,4" Amarillo-Verde <code>ERC240160FYG-2</code></td><td>€15,50</td><td>€15,50</td><td>€13,50</td><td>€12,20</td><td>€11,50</td><td>€10,20</td></tr>
-            <tr><td>Batería LiPo <code>LP103665</code> 3000 mAh NTC</td><td>€13,00</td><td>€13,00</td><td>€10,00</td><td>€8,80</td><td>€7,80</td><td>€6,50</td></tr>
-            <tr><td>Antena GPS Taoglas <code>AP.25F.07.0078A</code></td><td>€14,00</td><td>€14,00</td><td>€11,50</td><td>€10,20</td><td>€9,50</td><td>€8,50</td></tr>
-            <tr><td>2× Binder panel + latiguillos internos JST GH</td><td>€24,50</td><td>€24,50</td><td>€19,80</td><td>€17,80</td><td>€16,30</td><td>€13,70</td></tr>
-            <tr><td>Carátula Lexan + 7 guías PMMA + tórica + tornillos</td><td>€14,00</td><td>€14,00</td><td>€8,25</td><td>€6,50</td><td>€5,35</td><td>€3,90</td></tr>
-            <tr class="row-total">
-              <td><strong>TOTAL UNIDAD CENTRAL (Premium)</strong></td>
-              <td><strong>€296,11</strong></td>
-              <td class="delta-good"><strong>~€240,29</strong></td>
-              <td class="delta-good"><strong>~€167,55</strong></td>
-              <td class="delta-good"><strong>~€143,50</strong></td>
-              <td class="delta-good"><strong>~€129,45</strong></td>
-              <td class="delta-good"><strong>~€110,80</strong></td>
+              <td><strong>TOTAL UNIDAD CENTRAL v1.3 (Externos Premium)</strong></td>
+              <td class="delta-good"><strong>€240,29</strong></td>
+              <td class="delta-good"><strong>€110,80</strong></td>
+              <td class="delta-good"><strong>€76,25</strong></td>
+              <td><strong>Lista para montar y sellar IP67</strong></td>
             </tr>
             <tr>
-              <td><strong>TOTAL UNIDAD CENTRAL (Cost-Down Nivel B)</strong></td>
-              <td>—</td>
-              <td>~€216,79</td>
-              <td>~€150,25</td>
-              <td>~€128,30</td>
-              <td>~€115,65</td>
-              <td><strong>~€98,60</strong></td>
+              <td><strong>TOTAL UNIDAD CENTRAL v1.3 (Cost-Down Nivel B)</strong></td>
+              <td>€216,79</td>
+              <td>€98,60</td>
+              <td><strong>€67,15</strong></td>
+              <td>Con antena patch genérica 3,3 V y conectores M9/Weipu IP67</td>
             </tr>
             <tr>
-              <td>+ Latiguillos Binder ext. + Kit 3 sensores (RPM/EGT/H2O)</td>
+              <td>+ Latiguillos ext. Binder (<code>79-1405</code> + <code>V02557110</code>) + 3 sensores</td>
               <td>+€79,00</td>
-              <td>+€79,00</td>
-              <td>+€64,50</td>
-              <td>+€56,50</td>
-              <td>+€51,50</td>
               <td>+€44,00</td>
+              <td>+€31,00</td>
+              <td>Opcional si se vende como kit completo (RPM + EGT Tipo K + Agua)</td>
+            </tr>
+            <tr class="row-total">
+              <td><strong>TOTAL KIT COMPLETO CON SENSORES (Premium)</strong></td>
+              <td><strong>€319,29</strong></td>
+              <td><strong>€154,80</strong></td>
+              <td><strong>€107,25</strong></td>
+              <td>Comparable a MyChron5S / Alfano 6 (PVP €450–650)</td>
             </tr>
           </tbody>
         </table>
+        <p style="font-size:11px; color:var(--muted); margin-top:8px;">
+          <sup>*</sup> Pedido mínimo JLCPCB PCBA = 2 placas montadas + 5 PCBs (~€240 totales con envío → ~€120/placa prorrateado).<br>
+          <sup>**</sup> En 1000 uds, pasando de MJF PA12 (~€14,50/ud) a molde de inyección plástico la carcasa baja a ~€4,50/ud (unidad central ~€66,25 Premium / ~€57,15 Cost-Down).
+        </p>
       </div>
 
       <div class="modal-foot">
