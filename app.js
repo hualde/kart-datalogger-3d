@@ -49,17 +49,38 @@ document.getElementById('brand-title').textContent = VER_CFG.brandTitle;
 document.getElementById('brand-sub').textContent = VER_CFG.brandSub;
 document.getElementById('badge-drc').textContent = VER_CFG.drcBadge;
 document.getElementById('btn-cam-pcb').textContent = VER_CFG.pcbBtnLabel;
-document.querySelectorAll('.vtab').forEach((btn) => {
+document.querySelectorAll('.vtab[data-ver]').forEach((btn) => {
   btn.classList.toggle('active', btn.dataset.ver === ACTIVE_VER);
   btn.addEventListener('click', () => {
     if (btn.dataset.ver === ACTIVE_VER) return;
     const next = new URLSearchParams(window.location.search);
     next.set('v', btn.dataset.ver === 'v0' ? '0' : '1');
+    next.delete('diff');
     if (targetExplode > 0.05) next.set('explode', targetExplode.toFixed(2));
     else next.delete('explode');
     window.location.search = next.toString();
   });
 });
+
+// Changelog modal (v0.0 -> v1.0)
+const diffModal = document.getElementById('diff-modal');
+function setDiffModal(open) {
+  diffModal.classList.toggle('hidden', !open);
+}
+document.getElementById('btn-open-diff').addEventListener('click', () => setDiffModal(true));
+document.getElementById('btn-close-diff').addEventListener('click', () => setDiffModal(false));
+document.getElementById('btn-diff-done').addEventListener('click', () => setDiffModal(false));
+diffModal.addEventListener('click', (e) => { if (e.target === diffModal) setDiffModal(false); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDiffModal(false); });
+document.getElementById('btn-diff-go-v0').addEventListener('click', () => {
+  if (ACTIVE_VER === 'v0') { setDiffModal(false); return; }
+  window.location.search = '?v=0&explode=1';
+});
+document.getElementById('btn-diff-go-v1').addEventListener('click', () => {
+  if (ACTIVE_VER === 'v1') { setDiffModal(false); return; }
+  window.location.search = '?v=1&explode=1';
+});
+if (_urlParams.get('diff') === '1') setDiffModal(true);
 
 // ============================================================================
 // 1. MASTER ENGINEERING CATALOG (Real Models, LCSC Codes & CAD Coordinates)

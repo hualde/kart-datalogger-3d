@@ -99,6 +99,111 @@ header.topbar {
 .vtab-name { font-size: 12px; font-weight: 700; letter-spacing: 0.2px; }
 .vtab.active .vtab-name { color: var(--accent); }
 .vtab-meta { font-size: 10px; opacity: 0.82; }
+.vtab-diff {
+  border-left: 1px solid var(--panel-border);
+  margin-left: 4px; padding-left: 14px;
+  border-radius: 9px;
+  color: var(--blue);
+}
+.vtab-diff:hover { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+.vtab-diff .vtab-name { color: var(--blue); }
+
+/* Changelog / Diff Comparison Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(5, 8, 14, 0.74);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.modal-backdrop.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.modal-card {
+  width: min(1040px, 96vw);
+  max-height: 88vh;
+  display: flex; flex-direction: column;
+  background: rgba(15, 20, 30, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  user-select: text;
+}
+.modal-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--panel-border);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+}
+.modal-head h2 { font-size: 17px; font-weight: 700; margin-top: 6px; color: var(--text); }
+.modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.modal-body::-webkit-scrollbar { width: 6px; }
+.modal-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 3px; }
+.modal-foot {
+  padding: 12px 20px;
+  border-top: 1px solid var(--panel-border);
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+}
+
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.kpi-box {
+  background: rgba(255,255,255,0.035);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.kpi-box.green { border-color: rgba(0,210,133,0.4); background: rgba(0,210,133,0.07); }
+.kpi-box.blue  { border-color: rgba(56,189,248,0.35); background: rgba(56,189,248,0.06); }
+.kpi-box.warn  { border-color: rgba(255,176,32,0.35); background: rgba(255,176,32,0.06); }
+.kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 600; }
+.kpi-val { font-size: 16px; font-weight: 700; margin: 4px 0 2px; color: var(--text); }
+.kpi-box.green .kpi-val { color: var(--accent); }
+.kpi-box.blue .kpi-val  { color: var(--blue); }
+.kpi-box.warn .kpi-val  { color: var(--warn); }
+.kpi-sub { font-size: 11px; color: var(--muted); }
+.kpi-sub strong { color: var(--text); }
+
+.diff-sec-title {
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+  color: var(--blue); margin-bottom: 6px;
+}
+.diff-table {
+  width: 100%; border-collapse: collapse; font-size: 12px;
+  background: rgba(255,255,255,0.02); border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--panel-border);
+}
+.diff-table th, .diff-table td {
+  padding: 8px 10px; text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.diff-table th { background: rgba(255,255,255,0.05); font-size: 11px; color: var(--muted); font-weight: 700; }
+.diff-table td em { color: var(--muted); font-style: normal; font-size: 11px; }
+.diff-table tr.row-total td { background: rgba(0,210,133,0.09); border-bottom: none; }
+.delta-good { color: var(--accent); font-weight: 600; }
+
+.diff-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.diff-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.diff-list li {
+  font-size: 12px; line-height: 1.48; color: #cbd5e1;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px; padding: 8px 10px;
+}
+.diff-list li strong { color: var(--text); }
+.diff-list code {
+  background: rgba(56,189,248,0.12); color: #93c5fd;
+  padding: 1px 4px; border-radius: 4px; font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .diff-cols { grid-template-columns: 1fr; }
+}
 
 .top-badges {
   pointer-events: auto;

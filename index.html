@@ -38,6 +38,10 @@
         <span class="vtab-name">v1.0 · Slim Cost-Down</span>
         <span class="vtab-meta">29,5 mm · 1 cara HASL · €253</span>
       </button>
+      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de todos los cambios de v0.0 a v1.0">
+        <span class="vtab-name">📋 Cambios v0→v1</span>
+        <span class="vtab-meta">-€105 (-28 %) · Detalle</span>
+      </button>
     </div>
     <div class="top-badges">
       <div class="badge green" id="badge-drc">✓ 0 Errores DRC · 135 SMD Top</div>
@@ -71,6 +75,137 @@
 
   <div id="canvas-wrap"></div>
   <div id="tooltip"></div>
+
+  <!-- Changelog & Cost Comparison Modal (v0.0 -> v1.0) -->
+  <div class="modal-backdrop hidden" id="diff-modal" role="dialog" aria-modal="true" aria-labelledby="diff-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="insp-tag tag-jlcpcb">EVOLUCIÓN DE INGENIERÍA · COST-DOWN NIVEL A + B</span>
+          <h2 id="diff-modal-title">Cambios completos: v0.0 (Estado 0) → v1.0 (Slim Cost-Down)</h2>
+        </div>
+        <button class="insp-close" id="btn-close-diff" title="Cerrar (Esc)">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="kpi-strip">
+          <div class="kpi-box green">
+            <div class="kpi-label">Carrito Real Prototipo (con envío)</div>
+            <div class="kpi-val">€273,28</div>
+            <div class="kpi-sub">Antes ~€378,29 · <strong>-€105,01 (-27,8 %)</strong></div>
+          </div>
+          <div class="kpi-box blue">
+            <div class="kpi-label">Carcasa 100 % MJF PA12</div>
+            <div class="kpi-val">29,5 mm · 108,2 g</div>
+            <div class="kpi-sub">Antes 36,0 mm · 144,9 g · <strong>-6,5 mm / -25 %</strong></div>
+          </div>
+          <div class="kpi-box warn">
+            <div class="kpi-label">PCB & Montaje SMT</div>
+            <div class="kpi-val">1 Cara Top · HASL</div>
+            <div class="kpi-sub">Antes 2 caras ENIG · <strong>60 → 48 líneas</strong></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Prestaciones Comerciales</div>
+            <div class="kpi-val">100 % Intactas</div>
+            <div class="kpi-sub">GPS 25 Hz · IMU · EGT 1500 V · 13–15 h</div>
+          </div>
+        </div>
+
+        <h3 class="diff-sec-title">1. Comparativa de Presupuestos Reales (JLCPCB + JLC3DP)</h3>
+        <table class="diff-table">
+          <thead>
+            <tr>
+              <th>Partida (Pedido Prototipo)</th>
+              <th>v0.0 · Estado 0 (Real)</th>
+              <th>v1.0 · Slim (Real)</th>
+              <th>Diferencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>5× PCB 4 Capas</strong> (134×82×1,6 mm)</td>
+              <td>€46,66 <em>(ENIG oro químico)</em></td>
+              <td><strong>€34,95</strong> <em>(LeadFree HASL)</em></td>
+              <td class="delta-good">-€11,71 (-25,1 %)</td>
+            </tr>
+            <tr>
+              <td><strong>2× Standard PCBA</strong></td>
+              <td>€255,16 <em>(2 caras · 60 líneas · ~33 Ext.)</em></td>
+              <td><strong>€178,98</strong> <em>(1 cara Top · 48 líneas · 17 Ext.)</em></td>
+              <td class="delta-good">-€76,18 (-29,9 %)</td>
+            </tr>
+            <tr>
+              <td><strong>1× Carcasa Frontal PA12</strong></td>
+              <td>€17,99 <em>(54,0 g)</em></td>
+              <td><strong>€13,82</strong> <em>(40,2 g)</em></td>
+              <td class="delta-good">-€4,17 (-23,2 %)</td>
+            </tr>
+            <tr>
+              <td><strong>1× Tapa Trasera PA12 + Rosca M8</strong></td>
+              <td>€30,43 <em>(86,2 g)</em></td>
+              <td><strong>€21,97</strong> <em>(63,8 g)</em></td>
+              <td class="delta-good">-€8,46 (-27,8 %)</td>
+            </tr>
+            <tr>
+              <td><strong>4× Botones Cautivos PA12</strong></td>
+              <td>€3,50 <em>(4,7 g)</em></td>
+              <td><strong>€3,50</strong> <em>(4,2 g)</em></td>
+              <td>Igual</td>
+            </tr>
+            <tr>
+              <td><strong>Envío consolidado a España</strong></td>
+              <td>€24,54 <em>(solo PCB/PCBA)</em></td>
+              <td><strong>€20,05</strong> <em>(todo junto · 1,29 kg)</em></td>
+              <td class="delta-good">-€4,49+</td>
+            </tr>
+            <tr class="row-total">
+              <td><strong>TOTAL CHECKOUT (5 PCB + 2 PCBA + 1 Caja)</strong></td>
+              <td><strong>~€378,29+</strong></td>
+              <td><strong>€273,28</strong></td>
+              <td class="delta-good"><strong>-€105,01 (-27,8 %)</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="diff-cols">
+          <div class="diff-col">
+            <h3 class="diff-sec-title">2. Cambios en Electrónica (PCB y Esquemas)</h3>
+            <ul class="diff-list">
+              <li><strong>Montaje 100 % en 1 sola cara (<code>F.Cu</code> Top Only):</strong> se eliminan los 130 SMD de <code>B.Cu</code> (ahora <code>0</code> piezas abajo), suprimiendo 1 stencil, 1 setup SMT y 1 pasada de horno reflow.</li>
+              <li><strong>Acabado superficial y stackup:</strong> cambio de <code>ENIG</code> + impedancia controlada <code>3313</code> a <strong><code>LeadFree HASL</code></strong> con stackup 4L estándar (<code>7628</code>).</li>
+              <li><strong>Regulador 3,3 V (<code>U10</code>):</strong> <code>TI TPS63020</code> (<em>Extended</em> caro) sustituido por <strong><code>Silergy SY8089AAC</code> (<code>C78988</code> Basic, $0 fee, Buck 2 A ~94 %)</strong>.</li>
+              <li><strong>Cargador LiPo (<code>U8</code>) + Power-Path:</strong> <code>TI BQ24075</code> sustituido por <strong><code>TP4056</code> (<code>C16581</code> Promo $0 fee, 800 mA con NTC)</strong> + <strong>Power-Path hardware Basic</strong> (<code>SS34 C8678</code> + <code>AO3401A C15127</code>).</li>
+              <li><strong>Memoria Flash (<code>U12</code> eliminada):</strong> se retira la <code>W25Q256</code> externa y se usan los <strong>16 MB de Flash interna</strong> del <code>ESP32-S3-N16R8</code> (~12 MB para telemetría = <strong>5–8 h continuas a 25 Hz</strong>, &gt;300 vueltas).</li>
+              <li><strong>Batería (<code>U9</code> eliminado):</strong> se retira el <code>MAX17048</code> I2C y se mide <code>VBAT</code> mediante divisor <strong><code>2× 100 kΩ</code> Basic + filtro <code>100 nF</code></strong> en <code>GPIO10 (ADC1_CH9)</code>.</li>
+              <li><strong>Shift-LEDs (<code>U13</code> eliminado):</strong> se retira el level-shifter <code>74AHCT1G125</code>; los <code>7× SK6812</code> se alimentan directamente a <code>3,3 V</code> conmutados (<code>Q3/Q4</code>).</li>
+              <li><strong>Consolidación BOM Basic (60 → 48 líneas):</strong> se eliminan <code>D6</code> y <code>D8</code>; <code>D3</code> pasa a <code>BAT54S</code> Basic (<code>C83935</code>); resistencias y condensadores <em>Extended</em> consolidados a códigos <strong>Basic</strong> (<strong>30 Basic + 1 Promo $0 + solo 17 Extended reales</strong>).</li>
+              <li><strong>Isla galvánica EGT 1500 V rediseñada:</strong> foso de aislamiento horizontal en L (<code>≥2,5 mm</code> en las 4 capas) bajo <code>PS1</code> y <code>U6</code> con corredor primario inferior continuo. <strong>94/94 redes, 0 errores DRC en KiCad 8.0.9 y 135/135 rotaciones verificadas en el visor 3D real de JLCPCB.</strong></li>
+            </ul>
+          </div>
+
+          <div class="diff-col">
+            <h3 class="diff-sec-title">3. Cambios en Mecánica y Carcasa 3D (PA12)</h3>
+            <ul class="diff-list">
+              <li><strong>Perfil Slim <code>-6,5 mm</code>:</strong> al quedar <code>B.Cu</code> totalmente plana, la altura baja de <strong><code>36,0 mm</code> → <code>29,5 mm</code></strong> (<code>143,2 × 91,2 × 29,5 mm</code>), con estética mucho más fina sobre el volante.</li>
+              <li><strong>Reducción de masa <code>-25,3 %</code>:</strong> baja de <strong><code>144,9 g</code> → <code>108,2 g</code></strong> (<code>Front 40,2 g</code> + <code>Rear 63,8 g</code> + <code>4× Botones 4,2 g</code>), manteniendo el <strong>0 % de metal</strong>.</li>
+              <li><strong>Pantalla LCD elevada <code>+3,8 mm</code> sobre <code>F.Cu</code>:</strong> cuna integrada en la carcasa frontal a <code>Z = 21,4..25,8 mm</code> que libra con holgura todos los SMD bajo pantalla (<code>≤3,1 mm</code>).</li>
+              <li><strong>Bahías laterales para componentes altos:</strong> los botones pasan a <code>Y = +16 / -21 mm</code>, abriendo dos bahías 100 % fuera de la LCD para <code>J5</code> y <code>J3_INT</code> (izq.) y <code>PS1</code>, <code>J2A</code> y <code>J2B</code> (der.).</li>
+              <li><strong><code>LED7</code> y puerto USB-C <code>J4</code>:</strong> <code>LED7</code> se desplaza a <code>+57,5 mm</code> para despejar el módulo RF <code>ESP32-S3</code>; <code>J4</code> sube a la cara <code>F.Cu</code> (<code>Z = 19,2 mm</code>) alineado con la ventana lateral.</li>
+              <li><strong>Refuerzo DFM para JLC3DP (paredes <code>≥1,0 mm</code>):</strong> labios interior y exterior del canal de junta tórica reforzados a <code>1,00 mm</code>, fondo trasero de <code>2,4 mm</code> y torres de esquina <code>Ø6,4 mm</code> (<strong>16/16 checks B-Rep = <code>0,00 mm³</code></strong>).</li>
+              <li><strong>Junta tórica comercial estándar (sin pegar):</strong> el canal perimetral de <code>442,4 mm</code> admite directamente una <strong>tórica redonda estándar <code>135 × 1,5 mm</code></strong> (~€0,50/ud en silicona VMQ o NBR).</li>
+              <li><strong>Anclaje volante intacto:</strong> mantiene la rosca helicoidal ciega monolítica <strong>ISO <code>M8×1,25 × 11,5 mm</code></strong> en PA12 con 6 nervios radiales y techo estanco macizo (<code>1,5 mm</code> libre bajo <code>B.Cu</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn" id="btn-diff-go-v0">Ver v0.0 (36 mm) en 3D</button>
+        <button class="btn primary" id="btn-diff-go-v1">Ver v1.0 (Slim 29,5 mm) en 3D</button>
+        <button class="btn" id="btn-diff-done">Cerrar</button>
+      </div>
+    </div>
+  </div>
 
   <div class="dock">
     <button class="btn" id="toggle-sidebar">☰ Piezas</button>
