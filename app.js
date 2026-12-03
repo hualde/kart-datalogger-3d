@@ -135,6 +135,18 @@ if (_urlParams.get('diff') === '1') setDiffModal(true);
 // 1. MASTER ENGINEERING CATALOG (Real Models, LCSC Codes & CAD Coordinates)
 // ============================================================================
 const PART_CATALOG = ACTIVE_VER === 'v0' ? {
+  front_lens: {
+    name: 'Carátula Frontal Policarbonato + 7 Guías LED',
+    sub: 'Lexan 134,5 × 82,5 × 1,0 mm · 3M 468MP · IP67',
+    swatch: '#7dd3fc', tag: 'EXTERNO · Óptica IP67', tagClass: 'tag-ext', explodeZ: 64,
+    desc: 'Lámina continua de policarbonato transparente (Lexan 1,0 mm) serigrafiada por detrás con adhesivo estanco 3M 468MP. Encaja a ras en el rebaje frontal de 135×83×1 mm y sella de una sola pieza la ventana LCD y las 7 guías de luz PMMA de los LEDs RGB.',
+    specs: [
+      ['Material lámina', 'Policarbonato (Lexan) 134,5 × 82,5 × 1,0 mm'],
+      ['Adhesivo estanco', '3M 468MP / 467MP perimetral IP67'],
+      ['Guías de luz LED', '7× varilla PMMA transparente (5× Ø4 mm + 2× Ø5 mm)'],
+      ['Función', 'Protege LCD y cierra los 7 taladros LED'],
+    ],
+  },
   front_housing: {
     name: 'Carcasa Frontal v0.0 MJF PA12',
     sub: '144,0 × 92,0 × 16,5 mm · 54,0 g · €17,99',
@@ -221,6 +233,18 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     ],
   },
 } : {
+  front_lens: {
+    name: 'Carátula Frontal Policarbonato + 7 Guías LED',
+    sub: 'Lexan 134,5 × 82,5 × 1,0 mm · 3M 468MP · IP67',
+    swatch: '#7dd3fc', tag: 'EXTERNO · Óptica IP67', tagClass: 'tag-ext', explodeZ: 64,
+    desc: 'Lámina continua de policarbonato transparente (Lexan 1,0 mm) serigrafiada por detrás con adhesivo estanco 3M 468MP. Encaja a ras en el rebaje frontal de 135×83×1 mm y sella de una sola pieza la ventana LCD y las 7 guías de luz PMMA de los LEDs RGB.',
+    specs: [
+      ['Material lámina', 'Policarbonato (Lexan) 134,5 × 82,5 × 1,0 mm'],
+      ['Adhesivo estanco', '3M 468MP / 467MP perimetral IP67'],
+      ['Guías de luz LED', '7× varilla PMMA transparente (5× Ø4 mm + 2× Ø5 mm)'],
+      ['Función', 'Protege LCD y cierra los 7 taladros LED'],
+    ],
+  },
   front_housing: {
     name: 'Carcasa Frontal Slim MJF PA12',
     sub: '143,2 × 91,2 × 13,5 mm · 40,2 g · €13,82',
@@ -244,7 +268,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     swatch: '#ff5252',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
-    explodeZ: 62,
+    explodeZ: 52,
     desc: 'Juego de 4 pulsadores cautivos de 14,8 × 14,8 mm con bisel ergonómico para operar con guantes de karting. Posicionados en Y = +16 / -21 mm para abrir bahías laterales de conectores fuera de la LCD y reducir la altura total de la caja a 29,5 mm.',
     specs: [
       ['Archivo STL/STEP', '03_Button_Plunger_Single_PA12.stl (×4)'],
@@ -255,18 +279,18 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     ],
   },
   lcd: {
-    name: 'Pantalla LCD 2,9" Transflectiva',
-    sub: 'ERC240160FS-2 · 240×160 · FPC 25p',
-    swatch: '#94c5a3',
+    name: 'Pantalla LCD 3,4" FSTN Amarillo-Verde',
+    sub: 'ERC240160FYG-2 · 240×160 · FPC 25p + BL 2p',
+    swatch: '#b8d838',
     tag: 'EXTERNO · BuyDisplay',
     tagClass: 'tag-ext',
     explodeZ: 20,
-    desc: 'Pantalla monocromo FSTN transflectiva legible a pleno sol sin retroiluminación (<2 mA). En v1.0 va elevada +3,8 mm sobre F.Cu dentro de su cuna integrada para permitir el montaje SMT en 1 sola cara despejando todos los chips bajo la pantalla.',
+    desc: 'Pantalla monocromo FSTN positiva amarillo-verde (dígitos negros sobre fondo amarillo-verde, estilo pista) legible a pleno sol sin retroiluminación (<2 mA). En v1.3 va montada girada 180° con el FPC doblado en "U" a J6 (contacto superior) y cable backlight 2p a J7.',
     specs: [
-      ['Modelo real', 'EastRising ERC240160FS-2 (3,3 V SPI)'],
+      ['Modelo elegido', 'EastRising ERC240160FYG-2 (FSTN Positiva Amarillo-Verde)'],
+      ['Alternativas drop-in', 'ERC240160FS-2 (blanco) · ERC240160FAM-2 (ámbar)'],
       ['Dimensiones', '85,0 × 62,8 × 4,4 mm (Z = 21,4..25,8 mm)'],
-      ['Interfaz', 'SPI 4 hilos + FPC 25p paso 0,5 mm → J6 (F.Cu)'],
-      ['Holgura SMD', '+3,8 mm sobre F.Cu (piezas bajo LCD ≤ 3,1 mm)'],
+      ['Interfaz', 'SPI 4 hilos (ST7586S) · FPC 25p → J6 · BL 2p → J7'],
       ['Proveedor', 'BuyDisplay.com (EastRising)'],
     ],
   },
@@ -533,37 +557,37 @@ function createLcdCanvasTexture() {
   c.width = 480; c.height = 320;
   const ctx = c.getContext('2d');
 
-  // Classic crisp FSTN transflective silver-green background
+  // Authentic ERC240160FYG-2 FSTN Positive Yellow-Green background (high contrast in direct sun)
   const grad = ctx.createLinearGradient(0, 0, 480, 320);
-  grad.addColorStop(0, '#c8d6c4');
-  grad.addColorStop(1, '#aebea9');
+  grad.addColorStop(0, '#c8e43e');
+  grad.addColorStop(1, '#a9c928');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 480, 320);
 
   // Subtle pixel grid
-  ctx.strokeStyle = 'rgba(20,35,24,0.06)';
+  ctx.strokeStyle = 'rgba(20,34,8,0.07)';
   ctx.lineWidth = 1;
   for (let x = 0; x < 480; x += 6) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 320); ctx.stroke(); }
 
-  ctx.fillStyle = '#121d16';
+  ctx.fillStyle = '#132008';
   // Top status bar
   ctx.fillRect(0, 0, 480, 34);
-  ctx.fillStyle = '#c8d6c4';
+  ctx.fillStyle = '#c8e43e';
   ctx.font = 'bold 16px monospace';
-  ctx.fillText('GPS 25Hz · 14 SAT', 12, 23);
+  ctx.fillText('GPS 20Hz · 14 SAT', 12, 23);
   ctx.fillText('LAP 08', 225, 23);
   ctx.fillText('BAT 94%', 392, 23);
 
   // RPM Bar
-  ctx.fillStyle = '#121d16';
+  ctx.fillStyle = '#132008';
   ctx.font = 'bold 14px monospace';
   ctx.fillText('RPM', 14, 58);
   for (let i = 0; i < 24; i++) {
-    ctx.fillStyle = i < 20 ? '#121d16' : 'rgba(18,29,22,0.18)';
+    ctx.fillStyle = i < 20 ? '#132008' : 'rgba(19,32,8,0.18)';
     const bh = 12 + i * 0.7;
     ctx.fillRect(54 + i * 17, 66 - bh, 12, bh);
   }
-  ctx.fillStyle = '#121d16';
+  ctx.fillStyle = '#132008';
   ctx.font = 'bold 26px monospace';
   ctx.fillText('14,250', 368, 96);
 
@@ -573,16 +597,16 @@ function createLcdCanvasTexture() {
 
   // Predictive Delta pill
   ctx.fillRect(16, 194, 175, 40);
-  ctx.fillStyle = '#c8d6c4';
+  ctx.fillStyle = '#c8e43e';
   ctx.font = 'bold 26px monospace';
   ctx.fillText('Δ -0.24s', 30, 223);
 
-  ctx.fillStyle = '#121d16';
+  ctx.fillStyle = '#132008';
   ctx.font = 'bold 20px monospace';
   ctx.fillText('BEST 0:48.56', 214, 222);
 
   // Bottom Telemetry Row (EGT / H2O / SPD)
-  ctx.strokeStyle = '#121d16';
+  ctx.strokeStyle = '#132008';
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(10, 248); ctx.lineTo(470, 248); ctx.stroke();
 
@@ -604,7 +628,108 @@ function createLcdCanvasTexture() {
   return tex;
 }
 
-// Build LCD 2.9" + FPC Ribbon Cable
+// Build Front Polycarbonate Lens (Lexan 134.5 x 82.5 x 1.0 mm) + 7x PMMA LED Light Pipes
+function buildFrontLens() {
+  const g = registerGroup('front_lens');
+  const zTop = ACTIVE_VER === 'v0' ? 35.85 : 29.35; // sits flush in the 1.0 mm front bezel recess (28.5..29.5 mm)
+  const w = 134.5, h = 82.5;
+
+  // High-res graphic overlay texture with transparent LCD & 7 LED windows + silkscreened black frame
+  const c = document.createElement('canvas');
+  c.width = 1345; c.height = 825;
+  const ctx = c.getContext('2d');
+  const px = (x) => (x + w / 2) * 10;
+  const py = (y) => (h / 2 - y) * 10;
+
+  // Matte black silkscreened back-printed polycarbonate border
+  ctx.fillStyle = 'rgba(18, 22, 28, 0.94)';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Subtle racing accent frame around LCD
+  ctx.strokeStyle = 'rgba(196, 223, 59, 0.65)';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(px(-40.5), py(21.5), 810, 550);
+
+  // Clear transparent LCD viewing window (79 x 53 mm centered at 0, -6)
+  ctx.clearRect(px(-39.5), py(20.5), 790, 530);
+  ctx.fillStyle = 'rgba(220, 245, 255, 0.08)';
+  ctx.fillRect(px(-39.5), py(20.5), 790, 530);
+
+  // Clear transparent 7 LED circles
+  const ledX = ACTIVE_VER === 'v0'
+    ? [[-51, 30.4, 2.6], [-28, 30.4, 2.2], [-14, 30.4, 2.2], [0, 30.4, 2.2], [14, 30.4, 2.2], [28, 30.4, 2.2], [51, 30.4, 2.6]]
+    : [[-51, 30.4, 2.6], [-28, 30.4, 2.2], [-14, 30.4, 2.2], [0, 30.4, 2.2], [14, 30.4, 2.2], [28, 30.4, 2.2], [57.5, 30.4, 2.6]];
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  for (const [lx, ly, lr] of ledX) {
+    ctx.beginPath();
+    ctx.arc(px(lx), py(ly), lr * 10, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Cutouts for 4 buttons
+  for (const [bx, by] of VER_CFG.btnCoords) {
+    ctx.fillRect(px(bx - 7.9), py(by + 7.9), 158, 158);
+  }
+  ctx.restore();
+
+  // Crisp white button & alarm silkscreen labels
+  ctx.fillStyle = 'rgba(235, 242, 248, 0.88)';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.textAlign = 'center';
+  const btnLabels = ['MENU', 'VIEW', 'MEM', 'ON/OFF'];
+  VER_CFG.btnCoords.forEach(([bx, by], i) => {
+    ctx.fillText(btnLabels[i], px(bx), py(by - 10.6));
+  });
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillStyle = 'rgba(196, 223, 59, 0.85)';
+  ctx.fillText('H2O', px(ledX[0][0]), py(ledX[0][1] - 4.4));
+  ctx.fillText('EGT', px(ledX[6][0]), py(ledX[6][1] - 4.4));
+  ctx.fillStyle = 'rgba(220, 228, 238, 0.72)';
+  ctx.font = 'bold 17px monospace';
+  ctx.fillText('KART DATA LOGGER · IP67', px(0), py(-36.2));
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+
+  // Polycarbonate sheet mesh (with rounded corners)
+  const sheetGeo = new THREE.PlaneGeometry(w, h);
+  const sheetMat = new THREE.MeshPhysicalMaterial({
+    map: tex,
+    transparent: true,
+    roughness: 0.12,
+    metalness: 0.05,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const sheet = new THREE.Mesh(sheetGeo, sheetMat);
+  sheet.position.set(0, 0, zTop);
+  g.add(sheet);
+
+  // 7x Transparent PMMA Cylindrical Light Pipes bridging SK6812 LEDs to the front lens
+  const pipeMat = new THREE.MeshPhysicalMaterial({
+    color: 0xeef8ff,
+    transparent: true,
+    opacity: 0.55,
+    roughness: 0.08,
+    metalness: 0.0,
+    clearcoat: 1.0,
+  });
+  const pipeH = 7.4;
+  for (const [lx, ly, lr] of ledX) {
+    const r = lr - 0.15;
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(r, r, pipeH, 20), pipeMat);
+    pipe.rotation.x = Math.PI / 2;
+    pipe.position.set(lx, ly, zTop - pipeH / 2 - 0.15);
+    g.add(pipe);
+  }
+
+  tagPickable(g, 'front_lens');
+}
+
+// Build LCD 3.4" (ERC240160FYG-2) + FPC Ribbon Cable
 function buildLcdAssembly() {
   const g = registerGroup('lcd');
   const lcdZ = VER_CFG.zLcd;
@@ -1083,6 +1208,9 @@ async function initAssembly() {
     rearGeo.computeVertexNormals();
     btnGeo.computeVertexNormals();
 
+    // 0. Front Polycarbonate Lens + 7x PMMA Light Pipes
+    buildFrontLens();
+
     // 1. Front Housing (real PA12 MJF mesh)
     const frontMat = new THREE.MeshStandardMaterial({
       color: 0x262c36, roughness: 0.62, metalness: 0.08, side: THREE.DoubleSide
@@ -1196,7 +1324,7 @@ function setCameraPreset(mode, instant = false) {
 function buildSidebar() {
   const list = document.getElementById('part-list');
   list.innerHTML = '';
-  const order = ['buttons', 'front_housing', 'lcd', 'pcb', 'oring', 'battery', 'gps_patch', 'binders', 'rear_cover'];
+  const order = ['front_lens', 'buttons', 'front_housing', 'lcd', 'pcb', 'oring', 'battery', 'gps_patch', 'binders', 'rear_cover'];
 
   for (const id of order) {
     const info = PART_CATALOG[id];
