@@ -3,16 +3,17 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
 // ============================================================================
-// 0. VERSION CONFIGURATION (v0.0 · v1.0 Slim Cost-Down · v1.1 Correcciones · v1.2 Auditoría de pines)
+// 0. VERSION CONFIGURATION (v0.0 · v1.0 Slim Cost-Down · v1.1 Correcciones · v1.2 Auditoría · v1.3 Final)
 // ============================================================================
 const _urlParams = new URLSearchParams(window.location.search);
 const _vParam = (_urlParams.get('v') || '').toLowerCase();
 const ACTIVE_VER = (_vParam === '0' || _vParam === 'v0') ? 'v0'
   : (_vParam === '1' || _vParam === 'v1' || _vParam === '1.0') ? 'v1'
   : (_vParam === '11' || _vParam === 'v11' || _vParam === '1.1') ? 'v11'
-  : 'v12'; // por defecto: última revisión hardware v1.2
-const VER_PARAM = { v0: '0', v1: '1', v11: '11', v12: '12' };
-const IS_V1X = ACTIVE_VER === 'v11' || ACTIVE_VER === 'v12';
+  : (_vParam === '12' || _vParam === 'v12' || _vParam === '1.2') ? 'v12'
+  : 'v13'; // por defecto: última revisión hardware v1.3
+const VER_PARAM = { v0: '0', v1: '1', v11: '11', v12: '12', v13: '13' };
+const IS_V1X = ACTIVE_VER === 'v11' || ACTIVE_VER === 'v12' || ACTIVE_VER === 'v13';
 
 const VER_CFG = ACTIVE_VER === 'v0' ? {
   ver: 'v0',
@@ -49,8 +50,18 @@ const VER_CFG = ACTIVE_VER === 'v0' ? {
   icSubLabel: 'PCB 4L LeadFree HASL 1-Cara (134 × 82 mm)',
   icList: ['U1', 'U2', 'U5', 'U6', 'PS1', 'U8', 'U10', 'U7', 'J4', 'J6'],
 };
-// v1.1 = misma mecánica Slim que v1.0 (reutiliza sus STL) + PCB corregida
-if (ACTIVE_VER === 'v12') {
+// v1.1/v1.2 = misma mecánica Slim que v1.0; v1.3 = nueva frontal con ranura FPC + PCB v1.3
+if (ACTIVE_VER === 'v13') {
+  Object.assign(VER_CFG, {
+    ver: 'v13',
+    assetBase: './assets/v13',
+    meshBase: './assets/v1',
+    frontMesh: './assets/v13/front_housing.stl',
+    brandTitle: 'KART DATA LOGGER v1.3 SLIM — Visor 3D',
+    brandSub: '143,2 × 91,2 × 29,5 mm · 108,1 g PA12 (ranura FPC) · PCB 4L 1-Cara HASL · J6 Top + DW01A',
+    drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 146 SMD Top',
+  });
+} else if (ACTIVE_VER === 'v12') {
   Object.assign(VER_CFG, {
     ver: 'v12',
     assetBase: './assets/v12',
@@ -113,6 +124,10 @@ document.getElementById('btn-diff-go-v11').addEventListener('click', () => {
 document.getElementById('btn-diff-go-v12').addEventListener('click', () => {
   if (ACTIVE_VER === 'v12') { setDiffModal(false); return; }
   window.location.search = '?v=12&explode=1';
+});
+document.getElementById('btn-diff-go-v13').addEventListener('click', () => {
+  if (ACTIVE_VER === 'v13') { setDiffModal(false); return; }
+  window.location.search = '?v=13&explode=1';
 });
 if (_urlParams.get('diff') === '1') setDiffModal(true);
 
@@ -1050,11 +1065,11 @@ const loadTex = (url) => new Promise((res, rej) => texLoader.load(url, res, unde
 async function initAssembly() {
   const status = document.getElementById('loader-status');
   try {
-    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER === 'v12' ? 'V1.2' : ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
+    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER === 'v13' ? 'V1.3' : ACTIVE_VER === 'v12' ? 'V1.2' : ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
     const base = VER_CFG.assetBase;
     const meshBase = VER_CFG.meshBase || base;
     const [frontGeo, rearGeo, btnGeo, topTex, botTex, compsResp] = await Promise.all([
-      loadSTL(`${meshBase}/front_housing.stl`),
+      loadSTL(VER_CFG.frontMesh || `${meshBase}/front_housing.stl`),
       loadSTL(`${meshBase}/rear_cover.stl`),
       loadSTL(`${meshBase}/button_single.stl`),
       loadTex(`${base}/pcb_top.png`),

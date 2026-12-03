@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 / v1.0 / v1.1 / v1.2)</title>
+  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 / v1.0 / v1.1 / v1.2 / v1.3)</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -17,16 +17,16 @@
 <body>
   <div id="loader">
     <div class="spinner"></div>
-    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.2 Slim</div>
-    <div class="loader-sub" id="loader-status">Inicializando mallas MJF PA12 (99,9 g) y PCB 1 Cara Economic PCBA…</div>
+    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.3 Slim</div>
+    <div class="loader-sub" id="loader-status">Inicializando mallas MJF PA12 (108,1 g, ranura FPC) y PCB 1 Cara Top…</div>
   </div>
 
   <header class="topbar">
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1 id="brand-title">KART DATA LOGGER v1.2 SLIM — Visor 3D</h1>
-        <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · €273,28 carrito</span>
+        <h1 id="brand-title">KART DATA LOGGER v1.3 SLIM — Visor 3D</h1>
+        <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 108,1 g PA12 (ranura FPC) · PCB 4L 1-Cara HASL · 146 SMD</span>
       </div>
     </div>
     <div class="version-tabs" role="tablist" aria-label="Versión de hardware">
@@ -42,13 +42,17 @@
         <span class="vtab-name">v1.1 · Corregida</span>
         <span class="vtab-meta">5 fixes eléctricos · 0 DRC</span>
       </button>
-      <button class="vtab active" id="tab-v12" data-ver="v12" role="tab">
+      <button class="vtab" id="tab-v12" data-ver="v12" role="tab">
         <span class="vtab-name">v1.2 · Auditada</span>
         <span class="vtab-meta">LCD re-pineada · 141 SMD</span>
       </button>
-      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.0 → v1.1 → v1.2">
+      <button class="vtab active" id="tab-v13" data-ver="v13" role="tab">
+        <span class="vtab-name">v1.3 · Final</span>
+        <span class="vtab-meta">FPC + DW01A · 146 SMD</span>
+      </button>
+      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.0 → v1.1 → v1.2 → v1.3">
         <span class="vtab-name">📋 Cambios</span>
-        <span class="vtab-meta">v0→v1→v1.1→v1.2</span>
+        <span class="vtab-meta">v0→v1.3</span>
       </button>
     </div>
     <div class="top-badges">
@@ -90,12 +94,25 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-jlcpcb">EVOLUCIÓN DE INGENIERÍA · COST-DOWN NIVEL A + B</span>
-          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 (Slim Cost-Down) → v1.1 (Corregida) → v1.2 (Auditada)</h2>
+          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 (Final)</h2>
         </div>
         <button class="insp-close" id="btn-close-diff" title="Cerrar (Esc)">✕</button>
       </div>
 
       <div class="modal-body">
+        <h3 class="diff-sec-title">v1.2 → v1.3 · Recorrido real FPC + protección LiPo + CAD ranura FPC (<code>hw-v1.3</code>)</h3>
+        <table class="diff-table">
+          <thead>
+            <tr><th>#</th><th>Problema / Mejora</th><th>Solución v1.3</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Recorrido FPC de la LCD</strong>: en v1.2 el FPC de 17 mm no alcanzaba a <code>J6</code></td><td class="delta-good">LCD girada 180°, FPC doblado en "U" a <code>J6</code> <strong>HDGC 0.5K-AS-25PWB</strong> (<code>C2911767</code>, contacto superior) en <code>(167,0 ; 167,8)</code></td></tr>
+            <tr><td>2</td><td><strong>Ranura FPC en carcasa frontal PA12</strong></td><td class="delta-good">Ranura <code>16,0 × 2,2 mm</code> (<code>Z=17,6..22,5 mm</code>, aristas <code>R=0,55 mm</code>) en la cuna inferior de <code>01_Front_Housing_MJF_PA12</code> (<code>16/16 = 0,00 mm³</code>, <code>108,1 g</code>)</td></tr>
+            <tr><td>3</td><td>Protección de batería independiente del PCM del pack</td><td class="delta-good">Añadidos <code>U12</code> <strong>DW01A</strong> (<code>C351410</code>) + <code>Q7</code> <strong>FS8205</strong> (<code>C32254</code>) + <code>R56/R57/C43</code> en placa</td></tr>
+            <tr><td>4</td><td>Ajustes de potencia, carga y backlight</td><td class="delta-good"><code>U6</code> VDDA/ENA en <code>3V3_DIG</code>; <code>R42</code> 22 Ω desde <code>VSYS</code>; <code>R6/R7</code> 120k/27k (<code>3,267 V</code>); <code>R4</code> 2,0 kΩ (~580 mA); <code>R34</code> 1206; serigrafía <code>A/K</code> y <code>+/NTC/−</code></td></tr>
+            <tr class="row-total"><td></td><td><strong>Verificación v1.3</strong></td><td><strong>0 errores DRC · 0 sin conectar · 57 líneas / 146 SMD · 16/16 Fit 3D = 0,00 mm³</strong></td></tr>
+          </tbody>
+        </table>
         <h3 class="diff-sec-title">v1.1 → v1.2 · Auditoría pin a pin contra datasheets (tag <code>v1.2.0</code>)</h3>
         <table class="diff-table">
           <thead>
@@ -278,7 +295,8 @@
         <button class="btn" id="btn-diff-go-v0">Ver v0.0 (36 mm) en 3D</button>
         <button class="btn" id="btn-diff-go-v1">Ver v1.0 (Slim 29,5 mm) en 3D</button>
         <button class="btn" id="btn-diff-go-v11">Ver v1.1 (Corregida) en 3D</button>
-        <button class="btn primary" id="btn-diff-go-v12">Ver v1.2 (Auditada) en 3D</button>
+        <button class="btn" id="btn-diff-go-v12">Ver v1.2 (Auditada) en 3D</button>
+        <button class="btn primary" id="btn-diff-go-v13">Ver v1.3 (Final) en 3D</button>
         <button class="btn" id="btn-diff-done">Cerrar</button>
       </div>
     </div>
