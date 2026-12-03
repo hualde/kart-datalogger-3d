@@ -11,9 +11,10 @@ const ACTIVE_VER = (_vParam === '0' || _vParam === 'v0') ? 'v0'
   : (_vParam === '1' || _vParam === 'v1' || _vParam === '1.0') ? 'v1'
   : (_vParam === '11' || _vParam === 'v11' || _vParam === '1.1') ? 'v11'
   : (_vParam === '12' || _vParam === 'v12' || _vParam === '1.2') ? 'v12'
-  : 'v13'; // por defecto: última revisión hardware v1.3
-const VER_PARAM = { v0: '0', v1: '1', v11: '11', v12: '12', v13: '13' };
-const IS_V1X = ACTIVE_VER === 'v11' || ACTIVE_VER === 'v12' || ACTIVE_VER === 'v13';
+  : (_vParam === '13' || _vParam === 'v13' || _vParam === '1.3') ? 'v13'
+  : 'v14'; // por defecto: última revisión hardware v1.4
+const VER_PARAM = { v0: '0', v1: '1', v11: '11', v12: '12', v13: '13', v14: '14' };
+const IS_V1X = ACTIVE_VER === 'v11' || ACTIVE_VER === 'v12' || ACTIVE_VER === 'v13' || ACTIVE_VER === 'v14';
 
 const VER_CFG = ACTIVE_VER === 'v0' ? {
   ver: 'v0',
@@ -50,8 +51,19 @@ const VER_CFG = ACTIVE_VER === 'v0' ? {
   icSubLabel: 'PCB 4L LeadFree HASL 1-Cara (134 × 82 mm)',
   icList: ['U1', 'U2', 'U5', 'U6', 'PS1', 'U8', 'U10', 'U7', 'J4', 'J6'],
 };
-// v1.1/v1.2 = misma mecánica Slim que v1.0; v1.3 = nueva frontal con ranura FPC + PCB v1.3
-if (ACTIVE_VER === 'v13') {
+// v1.1/v1.2 = misma mecánica Slim que v1.0; v1.3 = frontal ranura FPC; v1.4 = trasera ojal RPM + 2× Binder 4p
+if (ACTIVE_VER === 'v14') {
+  Object.assign(VER_CFG, {
+    ver: 'v14',
+    assetBase: './assets/v14',
+    meshBase: './assets/v1',
+    frontMesh: './assets/v13/front_housing.stl',
+    rearMesh: './assets/v14/rear_cover.stl',
+    brandTitle: 'KART DATA LOGGER v1.4 SLIM — Visor 3D',
+    brandSub: '143,2 × 91,2 × 29,5 mm · 108,5 g PA12 · Ojal RPM sin contacto (AiM/Alfano) + 2× Binder 4p',
+    drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 146 SMD Top (56 lín.)',
+  });
+} else if (ACTIVE_VER === 'v13') {
   Object.assign(VER_CFG, {
     ver: 'v13',
     assetBase: './assets/v13',
@@ -129,6 +141,10 @@ document.getElementById('btn-diff-go-v12').addEventListener('click', () => {
 document.getElementById('btn-diff-go-v13').addEventListener('click', () => {
   if (ACTIVE_VER === 'v13') { setDiffModal(false); return; }
   window.location.search = '?v=13&explode=1';
+});
+document.getElementById('btn-diff-go-v14').addEventListener('click', () => {
+  if (ACTIVE_VER === 'v14') { setDiffModal(false); return; }
+  window.location.search = '?v=14&explode=1';
 });
 if (_urlParams.get('diff') === '1') setDiffModal(true);
 
@@ -1204,12 +1220,12 @@ const loadTex = (url) => new Promise((res, rej) => texLoader.load(url, res, unde
 async function initAssembly() {
   const status = document.getElementById('loader-status');
   try {
-    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER === 'v13' ? 'V1.3' : ACTIVE_VER === 'v12' ? 'V1.2' : ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
+    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER === 'v14' ? 'V1.4' : ACTIVE_VER === 'v13' ? 'V1.3' : ACTIVE_VER === 'v12' ? 'V1.2' : ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
     const base = VER_CFG.assetBase;
     const meshBase = VER_CFG.meshBase || base;
     const [frontGeo, rearGeo, btnGeo, topTex, botTex, compsResp] = await Promise.all([
       loadSTL(VER_CFG.frontMesh || `${meshBase}/front_housing.stl`),
-      loadSTL(`${meshBase}/rear_cover.stl`),
+      loadSTL(VER_CFG.rearMesh || `${meshBase}/rear_cover.stl`),
       loadSTL(`${meshBase}/button_single.stl`),
       loadTex(`${base}/pcb_top.png`),
       loadTex(`${base}/pcb_bot.png`),

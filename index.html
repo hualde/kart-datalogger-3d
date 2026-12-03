@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 / v1.0 / v1.1 / v1.2 / v1.3)</title>
+  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.4)</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -17,16 +17,16 @@
 <body>
   <div id="loader">
     <div class="spinner"></div>
-    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.3 Slim</div>
-    <div class="loader-sub" id="loader-status">Inicializando mallas MJF PA12 (108,1 g, ranura FPC) y PCB 1 Cara Top…</div>
+    <div class="loader-title">Cargando ensamblaje CAD 3D — Kart Data Logger v1.4 Slim</div>
+    <div class="loader-sub" id="loader-status">Inicializando mallas MJF PA12 (108,5 g, ojal RPM + ranura FPC) y PCB 1 Cara Top…</div>
   </div>
 
   <header class="topbar">
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1 id="brand-title">KART DATA LOGGER v1.3 SLIM — Visor 3D</h1>
-        <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 108,1 g PA12 (ranura FPC) · PCB 4L 1-Cara HASL · 146 SMD</span>
+        <h1 id="brand-title">KART DATA LOGGER v1.4 SLIM — Visor 3D</h1>
+        <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 108,5 g PA12 · Ojal RPM sin contacto + 2× Binder 4p · 146 SMD</span>
       </div>
     </div>
     <div class="version-tabs" role="tablist" aria-label="Versión de hardware">
@@ -46,17 +46,21 @@
         <span class="vtab-name">v1.2 · Auditada</span>
         <span class="vtab-meta">LCD re-pineada · 141 SMD</span>
       </button>
-      <button class="vtab active" id="tab-v13" data-ver="v13" role="tab">
-        <span class="vtab-name">v1.3 · Final</span>
-        <span class="vtab-meta">FPC + DW01A · 146 SMD</span>
+      <button class="vtab" id="tab-v13" data-ver="v13" role="tab">
+        <span class="vtab-name">v1.3 · FPC</span>
+        <span class="vtab-meta">J6 Top + DW01A</span>
       </button>
-      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.0 → v1.1 → v1.2 → v1.3">
+      <button class="vtab active" id="tab-v14" data-ver="v14" role="tab">
+        <span class="vtab-name">v1.4 · Final</span>
+        <span class="vtab-meta">RPM AiM/Alfano · 2×4p</span>
+      </button>
+      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.4">
         <span class="vtab-name">📋 Cambios</span>
-        <span class="vtab-meta">v0→v1.3</span>
+        <span class="vtab-meta">v0→v1.4</span>
       </button>
-      <button class="vtab vtab-price" id="btn-open-price" type="button" title="Ver desglose de precios y escalado v1.3 para 1, 100 y 1000 unidades">
+      <button class="vtab vtab-price" id="btn-open-price" type="button" title="Ver desglose de precios y escalado v1.4 para 1, 100 y 1000 unidades">
         <span class="vtab-name">💶 Precios</span>
-        <span class="vtab-meta">v1.3 · 1 / 100 / 1k</span>
+        <span class="vtab-meta">v1.4 · 1 / 100 / 1k</span>
       </button>
     </div>
     <div class="top-badges">
@@ -98,12 +102,24 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-jlcpcb">EVOLUCIÓN DE INGENIERÍA · COST-DOWN NIVEL A + B</span>
-          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 (Final)</h2>
+          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 (Final)</h2>
         </div>
         <button class="insp-close" id="btn-close-diff" title="Cerrar (Esc)">✕</button>
       </div>
 
       <div class="modal-body">
+        <h3 class="diff-sec-title">v1.3 → v1.4 · Entrada RPM sin contacto (AiM / Alfano) + 2× Binder 4p independientes (<code>hw-v1.4</code>)</h3>
+        <table class="diff-table">
+          <thead>
+            <tr><th>#</th><th>Mejora</th><th>Implementación v1.4</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Entrada RPM sin contacto tipo MyChron5 / Alfano</strong></td><td class="delta-good">Puente/ojal exterior moldeado en <code>02_Rear_Cover_MJF_PA12</code> (<code>X=−46, Y=−2,5 mm</code>, pared 100 % cerrada IP67) compatible directo con cables <code>AiM MC-004</code> y <code>Alfano A1600</code> + lámina adhesiva de cobre interna a <code>J3_INT</code> (a solo 2,4 mm del cable)</td></tr>
+            <tr><td>2</td><td><strong>Etapa RPM de alta impedancia en PCB</strong></td><td class="delta-good"><code>R36</code> 100k → <strong>1,0 MΩ</strong> (<code>C22935</code>), <code>C26</code> 100 pF → <strong>22 pF C0G</strong> (<code>C1653</code>, −1 línea BOM) y <code>R38</code> 47k → <strong>100 kΩ</strong> (umbral <code>0,30 V</code> para pulsos débiles 4T)</td></tr>
+            <tr><td>3</td><td><strong>2× Conectores Binder 712 4p separados (Agua + EGT)</strong></td><td class="delta-good"><code>CON_H2O</code> izq. (<code>09-0412-00-04</code> → <code>J2B</code>) y <code>CON_EGT</code> der. (<code>09-0412-00-04</code> → <code>J2A</code>): elimina la necesidad del cable divisor caro <code>AiM V02557110</code></td></tr>
+            <tr class="row-total"><td></td><td><strong>Verificación v1.4</strong></td><td><strong>0 errores DRC · 0 sin conectar · 56 líneas / 146 SMD · 16/16 Fit 3D = 0,00 mm³ (108,5 g)</strong></td></tr>
+          </tbody>
+        </table>
         <h3 class="diff-sec-title">v1.2 → v1.3 · Recorrido real FPC + protección LiPo + CAD ranura FPC (<code>hw-v1.3</code>)</h3>
         <table class="diff-table">
           <thead>
@@ -300,7 +316,8 @@
         <button class="btn" id="btn-diff-go-v1">Ver v1.0 (Slim 29,5 mm) en 3D</button>
         <button class="btn" id="btn-diff-go-v11">Ver v1.1 (Corregida) en 3D</button>
         <button class="btn" id="btn-diff-go-v12">Ver v1.2 (Auditada) en 3D</button>
-        <button class="btn primary" id="btn-diff-go-v13">Ver v1.3 (Final) en 3D</button>
+        <button class="btn" id="btn-diff-go-v13">Ver v1.3 (FPC) en 3D</button>
+        <button class="btn primary" id="btn-diff-go-v14">Ver v1.4 (Final) en 3D</button>
         <button class="btn" id="btn-diff-done">Cerrar</button>
       </div>
     </div>
@@ -311,8 +328,8 @@
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <span class="insp-tag tag-3d">KART DATA LOGGER v1.3 · ESCALADO COMERCIAL 1 / 100 / 1000 UDS</span>
-          <h2 id="price-modal-title">Precios y Escalado por Volumen — Revisión v1.3</h2>
+          <span class="insp-tag tag-3d">KART DATA LOGGER v1.4 · ESCALADO COMERCIAL 1 / 100 / 1000 UDS</span>
+          <h2 id="price-modal-title">Precios y Escalado por Volumen — Revisión v1.4</h2>
         </div>
         <button class="insp-close" id="btn-close-price" title="Cerrar (Esc)">✕</button>
       </div>
@@ -320,32 +337,32 @@
       <div class="modal-body">
         <div class="kpi-strip">
           <div class="kpi-box">
-            <div class="kpi-label">1 ud (Prototipo v1.3)</div>
-            <div class="kpi-val">€240,29</div>
+            <div class="kpi-label">1 ud (Prototipo v1.4)</div>
+            <div class="kpi-val">€238,29</div>
             <div class="kpi-sub">Unidad central (prorrateo JLCPCB)</div>
           </div>
           <div class="kpi-box blue">
             <div class="kpi-label">100 uds (Serie Piloto)</div>
-            <div class="kpi-val">€110,80</div>
-            <div class="kpi-sub">Unidad central completa v1.3</div>
+            <div class="kpi-val">€109,50</div>
+            <div class="kpi-sub">Unidad central completa v1.4</div>
           </div>
           <div class="kpi-box green">
             <div class="kpi-label">1000 uds (Serie Industrial)</div>
-            <div class="kpi-val">€76,25 <small>/ ~€66,25 molde</small></div>
+            <div class="kpi-val">€75,35 <small>/ ~€65,35 molde</small></div>
             <div class="kpi-sub">MJF PA12 volumen / Inyección plástico</div>
           </div>
           <div class="kpi-box warn">
             <div class="kpi-label">Margen Bruto (100–1000 uds)</div>
-            <div class="kpi-val">75 – 87 %</div>
+            <div class="kpi-val">76 – 87 %</div>
             <div class="kpi-sub">Frente a PVP segmento €450–650</div>
           </div>
         </div>
 
-        <h3 class="diff-sec-title">Desglose Completo v1.3 y Escalado (1 ud · 100 uds · 1000 uds)</h3>
+        <h3 class="diff-sec-title">Desglose Completo v1.4 y Escalado (1 ud · 100 uds · 1000 uds)</h3>
         <table class="diff-table">
           <thead>
             <tr>
-              <th>Bloque / Componente v1.3 (€ / unidad)</th>
+              <th>Bloque / Componente v1.4 (€ / unidad)</th>
               <th>1 ud (Prototipo)</th>
               <th>100 uds (Serie)</th>
               <th>1000 uds (Industrial)</th>
@@ -354,18 +371,18 @@
           </thead>
           <tbody>
             <tr>
-              <td>PCB 4L HASL + PCBA Top (57 lín. / 146 SMD) + envío</td>
+              <td>PCB 4L HASL + PCBA Top (56 lín. / 146 SMD) + envío</td>
               <td>~€120,00 <sup>*</sup></td>
               <td>~€45,00</td>
               <td>~€31,00</td>
-              <td>JLCPCB Standard Top Only (<code>C2911767</code>, <code>DW01A</code>, <code>ESP32-S3</code>, <code>MAX-M10S</code>)</td>
+              <td>JLCPCB Standard Top Only (etapa RPM alta-Z, <code>DW01A</code>, <code>ESP32-S3</code>, <code>MAX-M10S</code>)</td>
             </tr>
             <tr>
-              <td>Carcasa Slim 29,5 mm (108,1 g · ranura FPC · 0 % metal)</td>
+              <td>Carcasa Slim 29,5 mm (108,5 g · ojal RPM + ranura FPC)</td>
               <td>€39,29</td>
               <td>~€23,00</td>
               <td>~€14,50 <sup>**</sup></td>
-              <td>JLC3DP MJF PA12-HP Negro (<code>Front €13,82</code> + <code>Rear €21,97</code> + <code>4×Btn €3,50</code>)</td>
+              <td>JLC3DP MJF PA12-HP Negro (0 % metal · ojal RPM sin conector + rosca M8)</td>
             </tr>
             <tr>
               <td>Pantalla LCD 3,4" FSTN Amarillo-Verde <code>ERC240160FYG-2</code></td>
@@ -389,11 +406,11 @@
               <td>Mouser / DigiKey (<code>AP.25F.07.0078A</code>, 78 mm, 3,3 V)</td>
             </tr>
             <tr>
-              <td>2× Binder panel IP67 (<code>09-0408</code> + <code>09-0424</code>) + JST GH</td>
-              <td>€24,50</td>
-              <td>€13,70</td>
-              <td>€9,80</td>
-              <td>Panel 3p RPM + 7p MyChron5 + latiguillos internos <code>AGHGH28K</code></td>
+              <td>2× Binder 4p panel (<code>09-0412-00-04</code>) + JST GH + electrodo RPM</td>
+              <td>€22,50</td>
+              <td>€12,40</td>
+              <td>€8,90</td>
+              <td>2 puertos independientes (Agua + EGT) + parche cobre adhesivo interno RPM</td>
             </tr>
             <tr>
               <td>Carátula Lexan 1 mm + 7× PMMA + tórica <code>135×1,5</code> + tornillos</td>
@@ -403,31 +420,31 @@
               <td>Lexan <code>3M 468MP</code> + 7 guías luz + tórica VMQ + 4× Ø2,9×10 + M8 + tapón USB</td>
             </tr>
             <tr class="row-total">
-              <td><strong>TOTAL UNIDAD CENTRAL v1.3 (Lista para usar)</strong></td>
-              <td class="delta-good"><strong>€240,29</strong></td>
-              <td class="delta-good"><strong>€110,80</strong></td>
-              <td class="delta-good"><strong>€76,25</strong></td>
-              <td><strong>Con molde de inyección en 1000 uds: ~€66,25 / ud</strong></td>
+              <td><strong>TOTAL UNIDAD CENTRAL v1.4 (Lista para usar)</strong></td>
+              <td class="delta-good"><strong>€238,29</strong></td>
+              <td class="delta-good"><strong>€109,50</strong></td>
+              <td class="delta-good"><strong>€75,35</strong></td>
+              <td><strong>Con molde de inyección en 1000 uds: ~€65,35 / ud</strong></td>
             </tr>
             <tr>
-              <td>+ Latiguillos ext. Binder (<code>79-1405</code> + <code>V02557110</code>) + 3 sensores</td>
-              <td>+€79,00</td>
-              <td>+€44,00</td>
-              <td>+€31,00</td>
-              <td>Opcional si se vende como kit completo (RPM + EGT Tipo K + Agua)</td>
+              <td>+ 2× Latiguillos ext. Binder 4p (<code>79-1409-12-04</code>) + 3 sensores</td>
+              <td>+€75,00</td>
+              <td>+€42,00</td>
+              <td>+€29,00</td>
+              <td>Opcional kit completo: cable RPM directo (sin Binder) + EGT K + Agua PT100/NTC</td>
             </tr>
             <tr class="row-total">
               <td><strong>TOTAL KIT COMPLETO CON SENSORES</strong></td>
-              <td><strong>€319,29</strong></td>
-              <td><strong>€154,80</strong></td>
-              <td><strong>€107,25</strong></td>
-              <td>Comparable a MyChron5S / Alfano 6 (PVP €450–650)</td>
+              <td><strong>€313,29</strong></td>
+              <td><strong>€151,50</strong></td>
+              <td><strong>€104,35</strong></td>
+              <td>Sin divisor caro V02557110 · Comparable a MyChron5S / Alfano 6</td>
             </tr>
           </tbody>
         </table>
         <p style="font-size:11px; color:var(--muted); margin-top:8px;">
           <sup>*</sup> Pedido mínimo JLCPCB PCBA = 2 placas montadas + 5 PCBs (~€240 totales con envío → ~€120/placa prorrateado).<br>
-          <sup>**</sup> En 1000 uds, pasando de MJF PA12 (~€14,50/ud) a molde de inyección plástico la carcasa baja a ~€4,50/ud (unidad central ~€66,25 / ud).
+          <sup>**</sup> En 1000 uds, pasando de MJF PA12 (~€14,50/ud) a molde de inyección plástico la carcasa baja a ~€4,50/ud (unidad central ~€65,35 / ud).
         </p>
       </div>
 
