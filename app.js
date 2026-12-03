@@ -749,14 +749,14 @@ function buildFrontLens() {
     };
     logo.src = './assets/kronos_logo.png?v=14';
 
-    // Patrón sutil 2x2 recto (0°) en lima (#CCFC07), cuadros de 2,8 mm (5,6 x 5,6 mm),
-    // centrado entre el borde izquierdo (-67,25) y el borde del LED 1 (-53,6) -> centro X = -60,425, Y = +30,4
+    // Patrón sutil 3x3 recto (0°) en lima (#CCFC07), cuadros de 2,8 mm (8,4 x 8,4 mm),
+    // centrado entre el borde izquierdo (-67,25) y el borde del LED 1 (-53,6) -> X = -60,425, subido a Y = +34,4 (~2,6 mm de margen superior e izquierdo)
     const flag = new Image();
     flag.onload = () => {
-      ctx.drawImage(flag, px(-60.425 - 2.8), py(30.4 + 2.8), 56, 56);
+      ctx.drawImage(flag, px(-60.425 - 4.2), py(34.4 + 4.2), 84, 84);
       tex.needsUpdate = true;
     };
-    flag.src = './assets/bandera_lima.png?v=23';
+    flag.src = './assets/bandera_lima.png?v=24';
   }
 
   // Polycarbonate sheet mesh (with rounded corners)
