@@ -749,14 +749,14 @@ function buildFrontLens() {
     };
     logo.src = './assets/kronos_logo.png?v=14';
 
-    // Bandera a cuadros lima (#CCFC07) en la esquina superior izquierda en diagonal de borde a borde:
-    // de x = -67,25 mm a -21,25 mm, y = +41,25 mm a +11,25 mm (46 x 30 mm). Arte: enclosure/lamina/bandera_lima_40pxmm.png
+    // Patrón sutil 2x2 recto (0°) en lima (#CCFC07), cuadros de 2,8 mm (5,6 x 5,6 mm),
+    // centrado entre el borde izquierdo (-67,25) y el borde del LED 1 (-53,6) -> centro X = -60,425, Y = +30,4
     const flag = new Image();
     flag.onload = () => {
-      ctx.drawImage(flag, px(-67.25), py(41.25), 460, 300);
+      ctx.drawImage(flag, px(-60.425 - 2.8), py(30.4 + 2.8), 56, 56);
       tex.needsUpdate = true;
     };
-    flag.src = './assets/bandera_lima.png?v=22';
+    flag.src = './assets/bandera_lima.png?v=23';
   }
 
   // Polycarbonate sheet mesh (with rounded corners)
