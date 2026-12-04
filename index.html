@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.5)</title>
+  <title>AURIGA Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.5.5)</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -25,7 +25,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1 id="brand-title">KART DATA LOGGER v1.5 SLIM — Visor 3D</h1>
+        <h1 id="brand-title">AURIGA · KART DATA LOGGER v1.5.5 SLIM — Visor 3D</h1>
         <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Ojal RPM 13×5,5 + 2× Binder 4p · 145 SMD</span>
       </div>
     </div>
@@ -123,7 +123,7 @@
             <tr><td>3</td><td><strong>Carga LiPo sin protección térmica</strong></td><td class="delta-good">NTC en placa <code>TH1</code> 10 kΩ B3435 (<code>C13564</code>) + <code>R3 5,6 kΩ</code> → <code>TP4056.TEMP</code>: carga solo entre ≈ 5 y 47 °C</td></tr>
             <tr><td>4</td><td><strong>Ramal muerto VBUS</strong></td><td class="delta-good">Eliminadas 4 pistas + 2 vías sin destino</td></tr>
             <tr><td>5</td><td><strong>Revisión pin a pin independiente</strong></td><td class="delta-good"><code>U7</code> VDD → <code>3V3_ANA</code>; desplazador <code>Q8 2N7002</code> + <code>R58</code> para los SK6812; <code>R42</code> → 0805; desacoplo 100 nF en <code>U4</code>, <code>U5</code>, <code>U6</code></td></tr>
-            <tr><td>6</td><td><strong>Lámina estilo MyChron5</strong></td><td class="delta-good">Teclas <code>MENU/«</code>, <code>»/OFF</code>, <code>MEM/OK</code>, <code>ON/VIEW</code> y LEDs de alarma <code>1</code>/<code>2</code>; logo <strong>KRONOS</strong> pixel lima, damero lima 3×3 arriba a la izquierda y reborde lima 0,6 mm con el perfil del pulsador (hueco 15,8 mm r3,0)</td></tr>
+            <tr><td>6</td><td><strong>Lámina estilo MyChron5</strong></td><td class="delta-good">Teclas <code>MENU/«</code>, <code>»/OFF</code>, <code>MEM/OK</code>, <code>ON/VIEW</code> y LEDs de alarma <code>1</code>/<code>2</code>; logo <strong>AURIGA</strong> pixel lima, damero lima 3×3 arriba a la izquierda y reborde lima 0,6 mm con el perfil del pulsador (hueco 15,8 mm r3,0)</td></tr>
             <tr><td>7</td><td><strong>Re-revisión circuito a circuito</strong></td><td class="delta-good">LDO aislado <code>U13 AP2112K</code> en la isla EGT + <code>C50–C53</code>; <code>R55</code> 22 Ω (antena); <code>R36</code> 100 kΩ (RPM); <code>D9</code> + <code>R59</code> descarga del hard-reset; <code>R58</code> 1 kΩ / <code>R44</code> 100 Ω y 100 nF por LED (<code>C54–C60</code>); pull-up <code>R60 10 kΩ</code> en <code>LCD_RST_N</code>; <code>C61</code> 220 pF 1 kV en <code>RPM_RAW</code> (Extended); desacoplo según datasheet (<code>C62–C68</code>, <code>C8/C9</code> 22 µF); CPL <code>Q8</code> 180°</td></tr>
             <tr><td>8</td><td><strong>Desacoplo según datasheet (v1.5.2)</strong></td><td class="delta-good"><code>C62–C68</code> junto a <code>PS1</code>, <code>U1</code>, <code>U3</code>, <code>U2</code> y <code>U10</code>; <code>C8/C9</code> → 22 µF</td></tr>
             <tr><td>9</td><td><strong>Stock JLCPCB y vista previa (v1.5.3–v1.5.4)</strong></td><td class="delta-good"><code>Q7</code> → TECH PUBLIC FS8205A (<code>C2830320</code>), <code>C61</code> → <code>C105976</code>; CPL <code>Q7</code> 0° / <code>U12</code> 90°; serigrafía recolocada</td></tr>
@@ -507,6 +507,6 @@
     <button class="btn cam-btn" data-cam="side">Perfil</button>
   </div>
 
-  <script type="module" src="./app.js?v=27"></script>
+  <script type="module" src="./app.js?v=28"></script>
 </body>
 </html>

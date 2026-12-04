@@ -60,7 +60,7 @@ if (ACTIVE_VER === 'v15') {
     meshBase: './assets/v1',
     frontMesh: './assets/v13/front_housing.stl',
     rearMesh: './assets/v14/rear_cover.stl',
-    brandTitle: 'KART DATA LOGGER v1.5 SLIM — Visor 3D',
+    brandTitle: 'AURIGA · KART DATA LOGGER v1.5.5 SLIM — Visor 3D',
     brandSub: '143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Comparador RPM corregido + NTC de carga en placa (TH1)',
     drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 178 SMD Top (62 lín.)',
   });
@@ -289,7 +289,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
       ['Adhesivo estanco', '3M 468MP / 467MP perimetral IP67'],
       ['Guías de luz LED', '7× varilla PMMA transparente (5× Ø4 mm + 2× Ø5 mm)'],
       ['Función', 'Protege LCD y cierra los 7 taladros LED'],
-      ['Serigrafía v1.5.5', 'Logo KRONOS pixel lima · damero lima 3×3 · reborde lima 0,6 mm en los 4 botones (hueco 15,8 mm r3,0)'],
+      ['Serigrafía v1.5.5', 'Logo AURIGA pixel lima · damero lima 3×3 · reborde lima 0,6 mm en los 4 botones (hueco 15,8 mm r3,0)'],
     ],
   },
   front_housing: {
@@ -759,7 +759,7 @@ function buildFrontLens() {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
 
-  // Logo KRONOS (lima) centrado bajo la ventana LCD: alto 4,6 mm (~24,2 mm de ancho), centro y = -37,5 mm
+  // Logo AURIGA (lima #BAF702, definitivo) centrado bajo la ventana LCD: alto 4,6 mm (~23,9 mm de ancho), centro y = -37,5 mm
   if (ACTIVE_VER !== 'v0') {
     const logo = new Image();
     logo.onload = () => {
@@ -767,7 +767,7 @@ function buildFrontLens() {
       ctx.drawImage(logo, px(0) - wL / 2, py(-37.5) - hL / 2, wL, hL);
       tex.needsUpdate = true;
     };
-    logo.src = './assets/kronos_logo.png?v=22';
+    logo.src = './assets/auriga_logo.png?v=29';
 
     // Patrón sutil 3x3 recto (0°) en lima (#CCFC07), cuadros de 2,8 mm (8,4 x 8,4 mm),
     // centrado entre el borde izquierdo (-67,25) y el borde del LED 1 (-53,6) -> X = -60,425, subido a Y = +34,4 (~2,6 mm de margen superior e izquierdo)
