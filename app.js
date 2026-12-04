@@ -289,6 +289,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
       ['Adhesivo estanco', '3M 468MP / 467MP perimetral IP67'],
       ['Guías de luz LED', '7× varilla PMMA transparente (5× Ø4 mm + 2× Ø5 mm)'],
       ['Función', 'Protege LCD y cierra los 7 taladros LED'],
+      ['Serigrafía v1.5.5', 'Logo KRONOS pixel lima · damero lima 3×3 · reborde lima 0,6 mm en los 4 botones (hueco 15,8 mm r3,0)'],
     ],
   },
   front_housing: {
@@ -341,13 +342,13 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     ],
   },
   pcb: {
-    name: 'PCB 4L 1 Cara HASL (135 SMD Top)',
+    name: 'PCB 4L 1 Cara HASL (178 SMD Top)',
     sub: '134 × 82 × 1,6 mm · Top Only · €238,81 (v1.5.5)',
     swatch: '#1f8a4c',
-    tag: 'JLCPCB · v1.0 1-CARA',
+    tag: 'JLCPCB · v1.5.5 1-CARA',
     tagClass: 'tag-jlcpcb',
     explodeZ: 0,
-    desc: 'Placa comercial v1.0 Cost-Down de 4 capas LeadFree HASL con el 100 % de los 135 componentes SMD en la cara superior F.Cu (0 piezas en B.Cu, 135/135 verificados en visor 3D JLCPCB). Mantiene GPS 25 Hz, IMU BMI270, aislamiento galvánico EGT 1500 V (≥2,5 mm) y 0 errores DRC.',
+    desc: 'Placa comercial v1.5.5 de 4 capas LeadFree HASL (stackup JLC04161H-3313) con el 100 % de los 178 componentes SMD en la cara superior F.Cu (0 piezas en B.Cu, 62 líneas BOM, rotaciones verificadas en la vista previa JLCPCB). Mantiene GPS 25 Hz, IMU BMI270, aislamiento galvánico EGT 1500 V (≥2,5 mm) y 0 errores DRC.',
     specs: [
       ['Presupuesto real', '€35,02 (5 PCB HASL) + €203,79 (2 PCBA 1 cara, 62 líneas / 178 piezas)'],
       ['MCU + Flash', 'ESP32-S3-WROOM-1-N16R8 (16 MB Flash interna)'],
@@ -758,7 +759,7 @@ function buildFrontLens() {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
 
-  // Logo KRONOS (lima) centrado bajo la ventana LCD: alto 4,6 mm (~25,5 mm de ancho), centro y = -37,5 mm
+  // Logo KRONOS (lima) centrado bajo la ventana LCD: alto 4,6 mm (~24,2 mm de ancho), centro y = -37,5 mm
   if (ACTIVE_VER !== 'v0') {
     const logo = new Image();
     logo.onload = () => {

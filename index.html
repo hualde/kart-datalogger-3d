@@ -60,11 +60,11 @@
       </button>
       <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.5">
         <span class="vtab-name">📋 Cambios</span>
-        <span class="vtab-meta">v0→v1.5</span>
+        <span class="vtab-meta">v0→v1.5.5</span>
       </button>
       <button class="vtab vtab-price" id="btn-open-price" type="button" title="Ver desglose de precios y escalado v1.5 para 1, 100 y 1000 unidades">
         <span class="vtab-name">💶 Precios</span>
-        <span class="vtab-meta">v1.5 · 1 / 100 / 1k</span>
+        <span class="vtab-meta">v1.5.5 · 1 / 100 / 1k</span>
       </button>
     </div>
     <div class="top-badges">
@@ -106,7 +106,7 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-jlcpcb">EVOLUCIÓN DE INGENIERÍA · COST-DOWN NIVEL A + B</span>
-          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 (Final)</h2>
+          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 → v1.5.5 (Final)</h2>
         </div>
         <button class="insp-close" id="btn-close-diff" title="Cerrar (Esc)">✕</button>
       </div>
@@ -123,9 +123,12 @@
             <tr><td>3</td><td><strong>Carga LiPo sin protección térmica</strong></td><td class="delta-good">NTC en placa <code>TH1</code> 10 kΩ B3435 (<code>C13564</code>) + <code>R3 5,6 kΩ</code> → <code>TP4056.TEMP</code>: carga solo entre ≈ 5 y 47 °C</td></tr>
             <tr><td>4</td><td><strong>Ramal muerto VBUS</strong></td><td class="delta-good">Eliminadas 4 pistas + 2 vías sin destino</td></tr>
             <tr><td>5</td><td><strong>Revisión pin a pin independiente</strong></td><td class="delta-good"><code>U7</code> VDD → <code>3V3_ANA</code>; desplazador <code>Q8 2N7002</code> + <code>R58</code> para los SK6812; <code>R42</code> → 0805; desacoplo 100 nF en <code>U4</code>, <code>U5</code>, <code>U6</code></td></tr>
-            <tr><td>6</td><td><strong>Lámina estilo MyChron5</strong></td><td class="delta-good">Teclas <code>MENU/«</code>, <code>»/OFF</code>, <code>MEM/OK</code>, <code>ON/VIEW</code> y LEDs de alarma <code>1</code>/<code>2</code></td></tr>
+            <tr><td>6</td><td><strong>Lámina estilo MyChron5</strong></td><td class="delta-good">Teclas <code>MENU/«</code>, <code>»/OFF</code>, <code>MEM/OK</code>, <code>ON/VIEW</code> y LEDs de alarma <code>1</code>/<code>2</code>; logo <strong>KRONOS</strong> pixel lima, damero lima 3×3 arriba a la izquierda y reborde lima 0,6 mm con el perfil del pulsador (hueco 15,8 mm r3,0)</td></tr>
             <tr><td>7</td><td><strong>Re-revisión circuito a circuito</strong></td><td class="delta-good">LDO aislado <code>U13 AP2112K</code> en la isla EGT + <code>C50–C53</code>; <code>R55</code> 22 Ω (antena); <code>R36</code> 100 kΩ (RPM); <code>D9</code> + <code>R59</code> descarga del hard-reset; <code>R58</code> 1 kΩ / <code>R44</code> 100 Ω y 100 nF por LED (<code>C54–C60</code>); pull-up <code>R60 10 kΩ</code> en <code>LCD_RST_N</code>; <code>C61</code> 220 pF 1 kV en <code>RPM_RAW</code> (Extended); desacoplo según datasheet (<code>C62–C68</code>, <code>C8/C9</code> 22 µF); CPL <code>Q8</code> 180°</td></tr>
-            <tr class="row-total"><td></td><td><strong>Verificación v1.5</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 62 líneas / 178 SMD · carcasa = v1.4</strong></td></tr>
+            <tr><td>8</td><td><strong>Desacoplo según datasheet (v1.5.2)</strong></td><td class="delta-good"><code>C62–C68</code> junto a <code>PS1</code>, <code>U1</code>, <code>U3</code>, <code>U2</code> y <code>U10</code>; <code>C8/C9</code> → 22 µF</td></tr>
+            <tr><td>9</td><td><strong>Stock JLCPCB y vista previa (v1.5.3–v1.5.4)</strong></td><td class="delta-good"><code>Q7</code> → TECH PUBLIC FS8205A (<code>C2830320</code>), <code>C61</code> → <code>C105976</code>; CPL <code>Q7</code> 0° / <code>U12</code> 90°; serigrafía recolocada</td></tr>
+            <tr><td>10</td><td><strong>Validación final pre-JLCPCB (v1.5.5)</strong></td><td class="delta-good">Netlist pin a pin, barrera ISO en 4 capas, BOM/CPL/gerbers: sin errores. Nodo LX <code>TPS_L1</code> 0,15 → 0,8 mm y cuellos de potencia ensanchados; stackup <code>JLC04161H-3313</code> (antena GPS 50 Ω)</td></tr>
+            <tr class="row-total"><td></td><td><strong>Verificación v1.5.5</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 62 líneas / 178 SMD · carrito real €278,51 + envío</strong></td></tr>
           </tbody>
         </table>
         <h3 class="diff-sec-title">v1.3 → v1.4 · Entrada RPM sin contacto (AiM / Alfano) + 2× Binder 4p independientes (<code>hw-v1.4</code>)</h3>
@@ -313,7 +316,7 @@
             <h3 class="diff-sec-title">2. Cambios en Electrónica (PCB y Esquemas)</h3>
             <ul class="diff-list">
               <li><strong>Montaje 100 % en 1 sola cara (<code>F.Cu</code> Top Only):</strong> se eliminan los 130 SMD de <code>B.Cu</code> (ahora <code>0</code> piezas abajo), suprimiendo 1 stencil, 1 setup SMT y 1 pasada de horno reflow.</li>
-              <li><strong>Acabado superficial y stackup:</strong> cambio de <code>ENIG</code> + impedancia controlada <code>3313</code> a <strong><code>LeadFree HASL</code></strong> con stackup 4L estándar (<code>7628</code>).</li>
+              <li><strong>Acabado superficial y stackup:</strong> cambio de <code>ENIG</code> + impedancia controlada <code>3313</code> a <strong><code>LeadFree HASL</code></strong> con stackup 4L estándar (<code>7628</code>) <em>(en v1.5.5 se vuelve a pedir <code>JLC04161H-3313</code> para la antena GPS de 50 Ω)</em>.</li>
               <li><strong>Regulador 3,3 V (<code>U10</code>):</strong> <code>TI TPS63020</code> (<em>Extended</em> caro) sustituido por <strong><code>Silergy SY8089AAC</code> (<code>C78988</code> Basic, $0 fee, Buck 2 A ~94 %)</strong>.</li>
               <li><strong>Cargador LiPo (<code>U8</code>) + Power-Path:</strong> <code>TI BQ24075</code> sustituido por <strong><code>TP4056</code> (<code>C16581</code> Promo $0 fee, 800 mA con NTC)</strong> + <strong>Power-Path hardware Basic</strong> (<code>SS34 C8678</code> + <code>AO3401A C15127</code>).</li>
               <li><strong>Memoria Flash (<code>U12</code> eliminada):</strong> se retira la <code>W25Q256</code> externa y se usan los <strong>16 MB de Flash interna</strong> del <code>ESP32-S3-N16R8</code> (~12 MB para telemetría = <strong>5–8 h continuas a 25 Hz</strong>, &gt;300 vueltas).</li>
@@ -359,7 +362,7 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-3d">KART DATA LOGGER v1.5 · ESCALADO COMERCIAL 1 / 100 / 1000 UDS</span>
-          <h2 id="price-modal-title">Precios y Escalado por Volumen — Revisión v1.5</h2>
+          <h2 id="price-modal-title">Precios y Escalado por Volumen — Revisión v1.5.5</h2>
         </div>
         <button class="insp-close" id="btn-close-price" title="Cerrar (Esc)">✕</button>
       </div>
@@ -504,6 +507,6 @@
     <button class="btn cam-btn" data-cam="side">Perfil</button>
   </div>
 
-  <script type="module" src="./app.js?v=26"></script>
+  <script type="module" src="./app.js?v=27"></script>
 </body>
 </html>
