@@ -747,7 +747,7 @@ function buildFrontLens() {
       ctx.drawImage(logo, px(0) - wL / 2, py(-37.5) - hL / 2, wL, hL);
       tex.needsUpdate = true;
     };
-    logo.src = './assets/kronos_logo.png?v=14';
+    logo.src = './assets/kronos_logo.png?v=22';
 
     // Patrón sutil 3x3 recto (0°) en lima (#CCFC07), cuadros de 2,8 mm (8,4 x 8,4 mm),
     // centrado entre el borde izquierdo (-67,25) y el borde del LED 1 (-53,6) -> X = -60,425, subido a Y = +34,4 (~2,6 mm de margen superior e izquierdo)
