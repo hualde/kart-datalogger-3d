@@ -60,7 +60,7 @@ if (ACTIVE_VER === 'v15') {
     meshBase: './assets/v1',
     frontMesh: './assets/v13/front_housing.stl',
     rearMesh: './assets/v14/rear_cover.stl',
-    brandTitle: 'AURIGA · KART DATA LOGGER v1.5.5 SLIM — Visor 3D',
+    brandTitle: 'LASARTE · KART DATA LOGGER v1.5.5 SLIM — Visor 3D',
     brandSub: '143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Comparador RPM corregido + NTC de carga en placa (TH1)',
     drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 178 SMD Top (62 lín.)',
   });
@@ -289,7 +289,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
       ['Adhesivo estanco', '3M 468MP / 467MP perimetral IP67'],
       ['Guías de luz LED', '7× varilla PMMA transparente (5× Ø4 mm + 2× Ø5 mm)'],
       ['Función', 'Protege LCD y cierra los 7 taladros LED'],
-      ['Serigrafía v1.5.5', 'Logo AURIGA pixel lima · damero lima 3×3 · reborde lima 0,6 mm en los 4 botones (hueco 15,8 mm r3,0)'],
+      ['Serigrafía v1.5.5', 'Logo LASARTE píxel lima · damero lima 3×3 · reborde lima 0,6 mm en los 4 botones (hueco 15,8 mm r3,0)'],
     ],
   },
   front_housing: {
@@ -692,8 +692,8 @@ function buildFrontLens() {
   ctx.fillStyle = 'rgba(18, 22, 28, 0.94)';
   ctx.fillRect(0, 0, c.width, c.height);
 
-  // Marco lima (#BAF702, lima del logo) de 0,5 mm alrededor de la ventana LCD
-  ctx.strokeStyle = '#BAF702';
+  // Marco lima (#BEF20A, lima del logo) de 0,5 mm alrededor de la ventana LCD
+  ctx.strokeStyle = '#BEF20A';
   ctx.lineWidth = 5;
   ctx.strokeRect(px(-40.5), py(21.5), 810, 550);
 
@@ -713,10 +713,10 @@ function buildFrontLens() {
     ctx.arcTo(x0, y0, x0 + s, y0, rr);
     ctx.closePath();
   };
-  // Reborde lima (#BAF702, lima del logo) de 0,6 mm alrededor de cada botón, copiando el perfil del pulsador
+  // Reborde lima (#BEF20A, lima del logo) de 0,6 mm alrededor de cada botón, copiando el perfil del pulsador
   // (pulsador 14,8 mm r2,5 · hueco carcasa 15,4 mm r2,8 · hueco lámina 15,8 mm r3,0 · exterior 17,0 mm r3,6)
   if (ACTIVE_VER !== 'v0') {
-    ctx.fillStyle = '#BAF702';
+    ctx.fillStyle = '#BEF20A';
     for (const [bx, by] of VER_CFG.btnCoords) { rrect(bx, by, 17.0, 3.6); ctx.fill(); }
   }
 
@@ -747,7 +747,7 @@ function buildFrontLens() {
     ctx.fillText(btnLabels[i], px(bx), py(by - 10.6));
   });
   ctx.font = 'bold 16px sans-serif';
-  ctx.fillStyle = '#BAF702'; // números de alarma en el lima del logo
+  ctx.fillStyle = '#BEF20A'; // números de alarma en el lima del logo
   ctx.fillText('1', px(ledX[0][0]), py(ledX[0][1] - 4.4)); // LED de alarma 1
   ctx.fillText('2', px(ledX[6][0]), py(ledX[6][1] - 4.4)); // LED de alarma 2
   ctx.fillStyle = 'rgba(220, 228, 238, 0.72)';
@@ -759,7 +759,7 @@ function buildFrontLens() {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
 
-  // Logo AURIGA (lima #BAF702, definitivo) centrado bajo la ventana LCD: alto 4,6 mm (~23,9 mm de ancho), centro y = -37,5 mm
+  // Logo LASARTE (definitivo, propuesta D · Píxel, lima #BEF20A) centrado bajo la ventana LCD: alto 4,6 mm (27,4 mm de ancho), centro y = -37,5 mm
   if (ACTIVE_VER !== 'v0') {
     const logo = new Image();
     logo.onload = () => {
@@ -767,16 +767,16 @@ function buildFrontLens() {
       ctx.drawImage(logo, px(0) - wL / 2, py(-37.5) - hL / 2, wL, hL);
       tex.needsUpdate = true;
     };
-    logo.src = './assets/auriga_logo.png?v=29';
+    logo.src = './assets/lasarte_logo.png?v=31';
 
-    // Patrón sutil 3x3 recto (0°) en lima (#BAF702), cuadros de 2,8 mm (8,4 x 8,4 mm),
+    // Patrón sutil 3x3 recto (0°) en lima (#BEF20A), cuadros de 2,8 mm (8,4 x 8,4 mm),
     // centrado entre el borde izquierdo (-67,25) y el borde del LED 1 (-53,6) -> X = -60,425, subido a Y = +34,4 (~2,6 mm de margen superior e izquierdo)
     const flag = new Image();
     flag.onload = () => {
       ctx.drawImage(flag, px(-60.425 - 4.2), py(34.4 + 4.2), 84, 84);
       tex.needsUpdate = true;
     };
-    flag.src = './assets/bandera_lima.png?v=30';
+    flag.src = './assets/bandera_lima.png?v=31';
   }
 
   // Polycarbonate sheet mesh (with rounded corners)
