@@ -38,7 +38,7 @@ const VER_CFG = ACTIVE_VER === 'v0' ? {
   ver: 'v1',
   assetBase: './assets/v1',
   brandTitle: 'KART DATA LOGGER v1.0 SLIM — Visor 3D',
-  brandSub: '143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · €253,23 merc. (-28 %)',
+  brandSub: '143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · €278,50 merc. v1.5.5 (-21 %)',
   drcBadge: '✓ 0 Errores DRC · 135 SMD Top',
   pcbBtnLabel: 'PCB Top',
   zRoot: -14.75,
@@ -293,7 +293,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   front_housing: {
     name: 'Carcasa Frontal Slim MJF PA12',
-    sub: '143,2 × 91,2 × 13,5 mm · 40,1 g · €13,81',
+    sub: '143,2 × 91,2 × 13,5 mm · 40,1 g · €13,84',
     swatch: '#3a4252',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
@@ -301,7 +301,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     desc: 'Carcasa frontal Slim v1.0 en MJF PA12 Negro (-25 % masa frente a v0.0, labios DFM ≥1,0 mm). Incorpora ventana LCD elevada (+3,8 mm sobre F.Cu para montaje 1 cara), 7 guías LED, 4 guías cautivas para botones, ranura USB-C en F.Cu y 4 torres de cierre directo sin metal.',
     specs: [
       ['Archivo STL/STEP', '01_Front_Housing_MJF_PA12.stl'],
-      ['Material / Precio real', 'MJF PA12-HP Negro · €13,81/ud en JLC3DP (€1.381,46 / 100 uds)'],
+      ['Material / Precio real', 'MJF PA12-HP Negro · €13,84 (1 ud) · €13,81/ud en 100 uds (€1.381,46)'],
       ['Masa estimada', '40,2 g (39,8 cm³ — vs 54,0 g en v0.0)'],
       ['Ventana LCD', '79,0 × 53,0 mm (elevada Z = 21,4..25,8 mm)'],
       ['Ranura USB-C', 'X = -49,0 mm, Z = 19,2 mm (J4 en F.Cu)'],
@@ -319,7 +319,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     specs: [
       ['Archivo STL/STEP', '03_Button_Plunger_Single_PA12.stl (×4)'],
       ['Posiciones v1.0', 'SW1/SW3 (±54,5, +16) · SW2/SW4 (±54,5, -21)'],
-      ['Masa / Precio real', '4,2 g totales · €3,50/ud en JLC3DP (€350,44 / 400 botones PA12 Gris Natural)'],
+      ['Masa / Precio real', '4,2 g totales · €3,51 (4 uds) · €3,50/juego en 100 juegos (€350,44 / 400 botones PA12 Gris Natural)'],
       ['Pulsador PCB', '4× XKB TS-1187A-B-A-B (LCSC C318884)'],
       ['Recorrido libre', '0,20 mm nominal sobre actuador 1,5 mm'],
     ],
@@ -342,14 +342,14 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   pcb: {
     name: 'PCB 4L 1 Cara HASL (135 SMD Top)',
-    sub: '134 × 82 × 1,6 mm · Top Only · €213,93 (-29 %)',
+    sub: '134 × 82 × 1,6 mm · Top Only · €238,81 (v1.5.5)',
     swatch: '#1f8a4c',
     tag: 'JLCPCB · v1.0 1-CARA',
     tagClass: 'tag-jlcpcb',
     explodeZ: 0,
     desc: 'Placa comercial v1.0 Cost-Down de 4 capas LeadFree HASL con el 100 % de los 135 componentes SMD en la cara superior F.Cu (0 piezas en B.Cu, 135/135 verificados en visor 3D JLCPCB). Mantiene GPS 25 Hz, IMU BMI270, aislamiento galvánico EGT 1500 V (≥2,5 mm) y 0 errores DRC.',
     specs: [
-      ['Presupuesto real', '€34,95 (5 PCB HASL) + €178,98 (2 PCBA 1 cara)'],
+      ['Presupuesto real', '€35,02 (5 PCB HASL) + €203,79 (2 PCBA 1 cara, 62 líneas / 178 piezas)'],
       ['MCU + Flash', 'ESP32-S3-WROOM-1-N16R8 (16 MB Flash interna)'],
       ['GNSS 25 Hz', 'u-blox MAX-M10S-00B (C4153167) + L_BT (C12100)'],
       ['IMU 6 ejes', 'Bosch BMI270 (C2836813) · 3,3 V digital'],
@@ -419,7 +419,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   rear_cover: {
     name: 'Tapa Trasera Slim PA12 + Rosca M8',
-    sub: '143,2 × 91,2 × 16,0 mm · 64,8 g · €22,30',
+    sub: '143,2 × 91,2 × 16,0 mm · 64,8 g · €22,34',
     swatch: '#2c3340',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
@@ -427,7 +427,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     desc: 'Tapa trasera Slim v1.0 100 % Nylon PA12 (-26 % masa frente a v0.0 gracias a B.Cu plana, con paredes DFM ≥1,0 mm y fondo 2,4 mm). Conserva el jefe monolítico Ø22 mm con 6 nervios radiales y rosca helicoidal ciega ISO M8×1,25.',
     specs: [
       ['Archivo STL/STEP', '02_Rear_Cover_MJF_PA12.stl'],
-      ['Masa / Precio real', '64,8 g · €22,30/ud en JLC3DP (€2.229,88 / 100 uds)'],
+      ['Masa / Precio real', '64,8 g · €22,34 (1 ud) · €22,30/ud en 100 uds (€2.229,88)'],
       ['Anclaje volante', 'Rosca helicoidal ciega ISO M8×1,25 × 11,5 mm'],
       ['Refuerzo estructural', 'Base 4,4 mm + jefe Ø22 mm + 6 nervios radiales'],
       ['Cunas integradas', 'LiPo 70,0×38,5 mm + GPS 25,8×25,8 mm'],
@@ -701,6 +701,24 @@ function buildFrontLens() {
   ctx.fillStyle = 'rgba(220, 245, 255, 0.08)';
   ctx.fillRect(px(-39.5), py(20.5), 790, 530);
 
+  // Trazado de rectángulo redondeado en px de lienzo (centro cx,cy en mm; lado a en mm; radio r en mm)
+  const rrect = (cx, cy, a, r) => {
+    const x0 = px(cx - a / 2), y0 = py(cy + a / 2), s = a * 10, rr = r * 10;
+    ctx.beginPath();
+    ctx.moveTo(x0 + rr, y0);
+    ctx.arcTo(x0 + s, y0, x0 + s, y0 + s, rr);
+    ctx.arcTo(x0 + s, y0 + s, x0, y0 + s, rr);
+    ctx.arcTo(x0, y0 + s, x0, y0, rr);
+    ctx.arcTo(x0, y0, x0 + s, y0, rr);
+    ctx.closePath();
+  };
+  // Reborde lima (#CCFC07) de 0,6 mm alrededor de cada botón, copiando el perfil del pulsador
+  // (pulsador 14,8 mm r2,5 · hueco carcasa 15,4 mm r2,8 · hueco lámina 15,8 mm r3,0 · exterior 17,0 mm r3,6)
+  if (ACTIVE_VER !== 'v0') {
+    ctx.fillStyle = '#CCFC07';
+    for (const [bx, by] of VER_CFG.btnCoords) { rrect(bx, by, 17.0, 3.6); ctx.fill(); }
+  }
+
   // Clear transparent 7 LED circles
   const ledX = ACTIVE_VER === 'v0'
     ? [[-51, 30.4, 2.6], [-28, 30.4, 2.2], [-14, 30.4, 2.2], [0, 30.4, 2.2], [14, 30.4, 2.2], [28, 30.4, 2.2], [51, 30.4, 2.6]]
@@ -714,7 +732,8 @@ function buildFrontLens() {
   }
   // Cutouts for 4 buttons
   for (const [bx, by] of VER_CFG.btnCoords) {
-    ctx.fillRect(px(bx - 7.9), py(by + 7.9), 158, 158);
+    if (ACTIVE_VER === 'v0') ctx.fillRect(px(bx - 7.9), py(by + 7.9), 158, 158);
+    else { rrect(bx, by, 15.8, 3.0); ctx.fill(); } // hueco con el perfil del botón
   }
   ctx.restore();
 
