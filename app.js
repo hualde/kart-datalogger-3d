@@ -692,8 +692,8 @@ function buildFrontLens() {
   ctx.fillStyle = 'rgba(18, 22, 28, 0.94)';
   ctx.fillRect(0, 0, c.width, c.height);
 
-  // Subtle racing accent frame around LCD
-  ctx.strokeStyle = 'rgba(196, 223, 59, 0.65)';
+  // Marco lima (#BAF702, lima del logo) de 0,5 mm alrededor de la ventana LCD
+  ctx.strokeStyle = '#BAF702';
   ctx.lineWidth = 5;
   ctx.strokeRect(px(-40.5), py(21.5), 810, 550);
 
@@ -713,10 +713,10 @@ function buildFrontLens() {
     ctx.arcTo(x0, y0, x0 + s, y0, rr);
     ctx.closePath();
   };
-  // Reborde lima (#CCFC07) de 0,6 mm alrededor de cada botón, copiando el perfil del pulsador
+  // Reborde lima (#BAF702, lima del logo) de 0,6 mm alrededor de cada botón, copiando el perfil del pulsador
   // (pulsador 14,8 mm r2,5 · hueco carcasa 15,4 mm r2,8 · hueco lámina 15,8 mm r3,0 · exterior 17,0 mm r3,6)
   if (ACTIVE_VER !== 'v0') {
-    ctx.fillStyle = '#CCFC07';
+    ctx.fillStyle = '#BAF702';
     for (const [bx, by] of VER_CFG.btnCoords) { rrect(bx, by, 17.0, 3.6); ctx.fill(); }
   }
 
@@ -747,7 +747,7 @@ function buildFrontLens() {
     ctx.fillText(btnLabels[i], px(bx), py(by - 10.6));
   });
   ctx.font = 'bold 16px sans-serif';
-  ctx.fillStyle = 'rgba(196, 223, 59, 0.85)';
+  ctx.fillStyle = '#BAF702'; // números de alarma en el lima del logo
   ctx.fillText('1', px(ledX[0][0]), py(ledX[0][1] - 4.4)); // LED de alarma 1
   ctx.fillText('2', px(ledX[6][0]), py(ledX[6][1] - 4.4)); // LED de alarma 2
   ctx.fillStyle = 'rgba(220, 228, 238, 0.72)';
@@ -769,14 +769,14 @@ function buildFrontLens() {
     };
     logo.src = './assets/auriga_logo.png?v=29';
 
-    // Patrón sutil 3x3 recto (0°) en lima (#CCFC07), cuadros de 2,8 mm (8,4 x 8,4 mm),
+    // Patrón sutil 3x3 recto (0°) en lima (#BAF702), cuadros de 2,8 mm (8,4 x 8,4 mm),
     // centrado entre el borde izquierdo (-67,25) y el borde del LED 1 (-53,6) -> X = -60,425, subido a Y = +34,4 (~2,6 mm de margen superior e izquierdo)
     const flag = new Image();
     flag.onload = () => {
       ctx.drawImage(flag, px(-60.425 - 4.2), py(34.4 + 4.2), 84, 84);
       tex.needsUpdate = true;
     };
-    flag.src = './assets/bandera_lima.png?v=24';
+    flag.src = './assets/bandera_lima.png?v=30';
   }
 
   // Polycarbonate sheet mesh (with rounded corners)
