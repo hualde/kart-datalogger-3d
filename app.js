@@ -38,7 +38,7 @@ const VER_CFG = ACTIVE_VER === 'v0' ? {
   ver: 'v1',
   assetBase: './assets/v1',
   brandTitle: 'KART DATA LOGGER v1.0 SLIM — Visor 3D',
-  brandSub: '143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · €278,50 merc. v1.5.5 (-21 %)',
+  brandSub: '143,2 × 91,2 × 29,5 mm · 108,2 g PA12 · PCB 4L 1-Cara HASL · €278,51 merc. v1.5.5 (-21 %)',
   drcBadge: '✓ 0 Errores DRC · 135 SMD Top',
   pcbBtnLabel: 'PCB Top',
   zRoot: -14.75,
