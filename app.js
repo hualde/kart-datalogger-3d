@@ -60,7 +60,7 @@ if (ACTIVE_VER === 'v15') {
     assetBase: './assets/v15',
     meshBase: './assets/v1',
     frontMesh: './assets/v15/front_housing.stl',
-    rearMesh: './assets/v15/rear_cover.stl',
+    rearMesh: './assets/v15/rear_cover.stl?v=40',
     btnMesh: './assets/v15/button_single.stl',
     brandTitle: 'LASARTE · KART DATA LOGGER v1.5.6 SLIM — Visor 3D',
     brandSub: '143,2 × 91,2 × 29,5 mm · ≈104 g nylon PA12 (3201PA-F) · faldones de botón 1,5 mm · tapa trasera aligerada',
