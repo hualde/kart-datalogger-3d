@@ -58,10 +58,11 @@ if (ACTIVE_VER === 'v15') {
     ver: 'v15',
     assetBase: './assets/v15',
     meshBase: './assets/v1',
-    frontMesh: './assets/v13/front_housing.stl',
-    rearMesh: './assets/v14/rear_cover.stl',
+    frontMesh: './assets/v15/front_housing.stl',
+    rearMesh: './assets/v15/rear_cover.stl',
+    btnMesh: './assets/v15/button_single.stl',
     brandTitle: 'LASARTE · KART DATA LOGGER v1.5.5 SLIM — Visor 3D',
-    brandSub: '143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Comparador RPM corregido + NTC de carga en placa (TH1)',
+    brandSub: '143,2 × 91,2 × 29,5 mm · ≈104 g nylon PA12 (3201PA-F) · faldones de botón 1,5 mm · tapa trasera aligerada',
     drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 178 SMD Top (62 lín.)',
   });
 } else if (ACTIVE_VER === 'v14') {
@@ -293,8 +294,8 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     ],
   },
   front_housing: {
-    name: 'Carcasa Frontal Slim MJF PA12',
-    sub: '143,2 × 91,2 × 13,5 mm · 40,1 g · €13,84',
+    name: 'Carcasa Frontal Slim PA12 (SLS 3201PA-F)',
+    sub: '143,2 × 91,2 × 13,5 mm · 40,2 cm³ · €9,06',
     swatch: '#3a4252',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
@@ -302,8 +303,8 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     desc: 'Carcasa frontal Slim v1.0 en MJF PA12 Negro (-25 % masa frente a v0.0, labios DFM ≥1,0 mm). Incorpora ventana LCD elevada (+3,8 mm sobre F.Cu para montaje 1 cara), 7 guías LED, 4 guías cautivas para botones, ranura USB-C en F.Cu y 4 torres de cierre directo sin metal.',
     specs: [
       ['Archivo STL/STEP', '01_Front_Housing_MJF_PA12.stl'],
-      ['Material / Precio real', 'MJF PA12-HP Negro · €13,84 (1 ud) · €13,81/ud en 100 uds (€1.381,46)'],
-      ['Masa estimada', '40,2 g (39,8 cm³ — vs 54,0 g en v0.0)'],
+      ['Material / Precio real', 'SLS 3201PA-F Nylon Negro grisáceo · €9,06 (1 ud, JLC3DP 2026-12-05) · antes MJF PA12-HP €13,84'],
+      ['Volumen', '40,2 cm³ (faldones de los 4 botones 0,9 → 1,5 mm; alivio sobre PS1)'],
       ['Ventana LCD', '79,0 × 53,0 mm (elevada Z = 21,4..25,8 mm)'],
       ['Ranura USB-C', 'X = -49,0 mm, Z = 19,2 mm (J4 en F.Cu)'],
       ['Sellado', 'Lengüeta compresión tórica estándar 135×1,5 mm'],
@@ -320,7 +321,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     specs: [
       ['Archivo STL/STEP', '03_Button_Plunger_Single_PA12.stl (×4)'],
       ['Posiciones v1.0', 'SW1/SW3 (±54,5, +16) · SW2/SW4 (±54,5, -21)'],
-      ['Masa / Precio real', '4,2 g totales · €3,51 (4 uds) · €3,50/juego en 100 juegos (€350,44 / 400 botones PA12 Gris Natural)'],
+      ['Masa / Precio real', '4 × 1,01 cm³ · €3,50 (4 uds, MJF PA12-HP Gris Natural) · pestaña 16,4 mm (libra PS1 al pulsar ON)'],
       ['Pulsador PCB', '4× XKB TS-1187A-B-A-B (LCSC C318884)'],
       ['Recorrido libre', '0,20 mm nominal sobre actuador 1,5 mm'],
     ],
@@ -428,7 +429,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     desc: 'Tapa trasera Slim v1.0 100 % Nylon PA12 (-26 % masa frente a v0.0 gracias a B.Cu plana, con paredes DFM ≥1,0 mm y fondo 2,4 mm). Conserva el jefe monolítico Ø22 mm con 6 nervios radiales y rosca helicoidal ciega ISO M8×1,25.',
     specs: [
       ['Archivo STL/STEP', '02_Rear_Cover_MJF_PA12.stl'],
-      ['Masa / Precio real', '64,8 g · €22,34 (1 ud) · €22,30/ud en 100 uds (€2.229,88)'],
+      ['Volumen / Precio real', '59,5 cm³ (−4,7 cm³: pared perimetral 3,6 → 2,4 mm bajo la tórica) · €14,62 en SLS 3201PA-F con la geometría anterior (recotizar)'],
       ['Anclaje volante', 'Rosca helicoidal ciega ISO M8×1,25 × 11,5 mm'],
       ['Refuerzo estructural', 'Base 4,4 mm + jefe Ø22 mm + 6 nervios radiales'],
       ['Cunas integradas', 'LiPo 70,0×38,5 mm + GPS 25,8×25,8 mm'],
@@ -1300,7 +1301,7 @@ async function initAssembly() {
     const [frontGeo, rearGeo, btnGeo, topTex, botTex, compsResp] = await Promise.all([
       loadSTL(VER_CFG.frontMesh || `${meshBase}/front_housing.stl`),
       loadSTL(VER_CFG.rearMesh || `${meshBase}/rear_cover.stl`),
-      loadSTL(`${meshBase}/button_single.stl`),
+      loadSTL(VER_CFG.btnMesh || `${meshBase}/button_single.stl`),
       loadTex(`${base}/pcb_top.png`),
       loadTex(`${base}/pcb_bot.png`),
       fetch(`${base}/pcb_components.json`),
