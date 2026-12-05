@@ -311,7 +311,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   buttons: {
     name: '4× Botones Cautivos (Guantes)',
-    sub: 'SW1 MENU/« · SW2 »/OFF · SW3 MEM/OK · SW4 ON/VIEW',
+    sub: 'SW1 ▲ · SW2 ▼ · SW3 OK · SW4 ON',
     swatch: '#ff5252',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
@@ -742,9 +742,20 @@ function buildFrontLens() {
   ctx.fillStyle = 'rgba(235, 242, 248, 0.88)';
   ctx.font = 'bold 20px sans-serif';
   ctx.textAlign = 'center';
-  const btnLabels = ['MENU/«', '»/OFF', 'MEM/OK', 'ON/VIEW']; // textos de teclado estilo MyChron5 (izq. arriba, izq. abajo, der. arriba, der. abajo)
+  // Textos propios LASARTE (izq. arriba, izq. abajo, der. arriba, der. abajo): ▲ / ▼ como triángulos sólidos 1,9 × 1,6 mm, OK / ON en texto
+  const btnLabels = ACTIVE_VER === 'v0' ? ['MENU/«', '»/OFF', 'MEM/OK', 'ON/VIEW'] : ['▲', '▼', 'OK', 'ON'];
   VER_CFG.btnCoords.forEach(([bx, by], i) => {
-    ctx.fillText(btnLabels[i], px(bx), py(by - 10.6));
+    const lab = btnLabels[i];
+    if (lab === '▲' || lab === '▼') {
+      const cx = px(bx), cy = py(by - 9.85), hw = 9.5, hh = 8; // centro a la altura de las mayúsculas de OK/ON
+      ctx.beginPath();
+      if (lab === '▲') { ctx.moveTo(cx, cy - hh); ctx.lineTo(cx + hw, cy + hh); ctx.lineTo(cx - hw, cy + hh); }
+      else { ctx.moveTo(cx - hw, cy - hh); ctx.lineTo(cx + hw, cy - hh); ctx.lineTo(cx, cy + hh); }
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillText(lab, px(bx), py(by - 10.6));
+    }
   });
   ctx.font = 'bold 16px sans-serif';
   ctx.fillStyle = '#BEF20A'; // números de alarma en el lima del logo
