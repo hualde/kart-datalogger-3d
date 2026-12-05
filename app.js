@@ -60,11 +60,12 @@ if (ACTIVE_VER === 'v15') {
     assetBase: './assets/v15',
     meshBase: './assets/v1',
     frontMesh: './assets/v15/front_housing.stl?v=41',
-    rearMesh: './assets/v15/rear_cover.stl?v=40',
+    rearMesh: './assets/v15/rear_cover.stl?v=42',
+    insertM8: true,
     btnMesh: './assets/v15/button_single.stl',
     flapMesh: './assets/v15/usb_flap.stl?v=41',
-    brandTitle: 'LASARTE · KART DATA LOGGER v1.5.7 SLIM — Visor 3D',
-    brandSub: '143,2 × 91,2 × 29,5 mm · ≈104 g nylon PA12 (3201PA-F) · USB-C estanco IPX8 con tapa abatible · faldones de botón 1,5 mm · tapa trasera aligerada',
+    brandTitle: 'LASARTE · KART DATA LOGGER v1.5.8 SLIM — Visor 3D',
+    brandSub: '143,2 × 91,2 × 29,5 mm · ≈104 g nylon PA12 (3201PA-F) · USB-C estanco IPX8 con tapa abatible · inserto latón M8 · faldones de botón 1,5 mm · tapa trasera aligerada',
     drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 178 SMD Top (62 lín.)',
   });
 } else if (ACTIVE_VER === 'v14') {
@@ -328,6 +329,22 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
       ['Carga', 'Cualquier cargador USB 5 V ≥ 1 A (móvil, tablet, portátil) · ~580 mA · ~6 h carga completa'],
     ],
   },
+  insert_m8: {
+    name: 'Inserto roscado latón M8 (anclaje volante)',
+    sub: 'ruthex RX-M8x12.7 · Ø10,1 × 12,7 mm · heat-set',
+    swatch: '#c9a227',
+    tag: 'Compra externa',
+    tagClass: 'tag-ext',
+    explodeZ: -86,
+    desc: 'Inserto de latón M8 que se mete en caliente (soldador con punta M8, ~250 °C) en el taladro liso Ø9,6 × 13,5 mm de la tapa trasera, desde fuera. Sustituye a la rosca impresa en el nylon: no se desgasta al montar y desmontar del volante y no cede con la vibración. El taladro es ciego (1,8 mm de fondo), así que la tapa sigue siendo estanca.',
+    specs: [
+      ['Referencia', 'ruthex RX-M8x12.7 (GE-M8x127-001), latón · bolsa de 20 ≈ €10 (≈ €0,50/ud)'],
+      ['Medidas', 'Ø exterior 10,1 mm · largo 12,7 mm · rosca interior M8×1,25'],
+      ['Alojamiento', 'Taladro Ø9,6 × 13,5 mm + chaflán 0,5 mm en el jefe Ø22 (pared ≈ 6 mm > 4,5 mín.)'],
+      ['Montaje', 'A ras o 0,2 mm por debajo de la cara exterior · tornillo M8 × 16–20 inox + Grower'],
+      ['Serie (colada)', 'Inserto de latón colado en la pieza o puesto en caliente/ultrasonidos tras colar'],
+    ],
+  },
   buttons: {
     name: '4× Botones Cautivos (Guantes)',
     sub: 'SW1 ▲ · SW2 ▼ · SW3 OK · SW4 ON',
@@ -439,18 +456,18 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     ],
   },
   rear_cover: {
-    name: 'Tapa Trasera Slim PA12 + Rosca M8',
-    sub: '143,2 × 91,2 × 16,0 mm · 59,5 cm³ · €13,54',
+    name: ACTIVE_VER === 'v15' ? 'Tapa Trasera Slim PA12 + inserto M8' : 'Tapa Trasera Slim PA12 + Rosca M8',
+    sub: ACTIVE_VER === 'v15' ? '143,2 × 91,2 × 16,0 mm · 59,3 cm³ · €13,54' : '143,2 × 91,2 × 16,0 mm · 59,5 cm³ · €13,54',
     swatch: '#2c3340',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
     explodeZ: -64,
-    desc: 'Tapa trasera Slim v1.0 100 % Nylon PA12 (-26 % masa frente a v0.0 gracias a B.Cu plana, con paredes DFM ≥1,0 mm y fondo 2,4 mm). Conserva el jefe monolítico Ø22 mm con 6 nervios radiales y rosca helicoidal ciega ISO M8×1,25.',
+    desc: 'Tapa trasera Slim v1.0 100 % Nylon PA12 (-26 % masa frente a v0.0 gracias a B.Cu plana, con paredes DFM ≥1,0 mm y fondo 2,4 mm). Conserva el jefe monolítico Ø22 mm con 6 nervios radiales y ' + (ACTIVE_VER === 'v15' ? 'taladro ciego Ø9,6 mm para el inserto de latón M8 (v1.5.8).' : 'rosca helicoidal ciega ISO M8×1,25.'),
     specs: [
       ['Archivo STL/STEP', '02_Rear_Cover_MJF_PA12.stl'],
       ['Volumen / Precio real', '59,5 cm³ (−4,7 cm³: pared perimetral 3,6 → 2,4 mm bajo la tórica) · €13,54 en SLS 3201PA-F (1 ud, JLC3DP 2026-12-05) · antes MJF PA12-HP €22,34'],
-      ['Anclaje volante', 'Rosca helicoidal ciega ISO M8×1,25 × 11,5 mm'],
-      ['Refuerzo estructural', 'Base 4,4 mm + jefe Ø22 mm + 6 nervios radiales'],
+      ['Anclaje volante', ACTIVE_VER === 'v15' ? 'Inserto latón M8 ruthex RX-M8x12.7 en taladro ciego Ø9,6 × 13,5 mm (fondo 1,8 mm, estanco)' : 'Rosca helicoidal ciega ISO M8×1,25 × 11,5 mm'],
+      ['Refuerzo estructural', ACTIVE_VER === 'v15' ? 'Base 4,4 mm + jefe Ø22 mm (sube a z = 15,3, 0,7 mm bajo B.Cu) + 6 nervios radiales' : 'Base 4,4 mm + jefe Ø22 mm + 6 nervios radiales'],
       ['Cunas integradas', 'LiPo 70,0×38,5 mm + GPS 25,8×25,8 mm'],
       ['Cierre', '4× tornillos plástico Ø2,9×10 mm en H1,H2,H3,H6'],
     ],
@@ -1587,6 +1604,27 @@ async function initAssembly() {
     rearGroup.add(new THREE.Mesh(rearGeo, rearMat));
     tagPickable(rearGroup, 'rear_cover');
 
+    // 9b. Brass M8 heat-set insert (v1.5.8) in the Ø9.6 blind hole at (0, -19)
+    if (VER_CFG.insertM8 && PART_CATALOG.insert_m8) {
+      const prof = [];
+      const z0 = 0.2, L = 12.7, ri = 3.4;
+      prof.push(new THREE.Vector2(ri, z0));
+      for (let i = 0; i <= 16; i++) {
+        const z = z0 + (L * i) / 16;
+        const ro = (i === 0 || i === 16) ? 4.8 : (i % 2 ? 5.05 : 4.75);
+        prof.push(new THREE.Vector2(ro, z));
+      }
+      prof.push(new THREE.Vector2(ri, z0 + L));
+      prof.push(new THREE.Vector2(ri, z0));
+      const insGeo = new THREE.LatheGeometry(prof, 36);
+      insGeo.rotateX(Math.PI / 2);
+      insGeo.translate(0, -19, 0);
+      const brass = new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.9, roughness: 0.32, side: THREE.DoubleSide });
+      const insGroup = registerGroup('insert_m8');
+      insGroup.add(new THREE.Mesh(insGeo, brass));
+      tagPickable(insGroup, 'insert_m8');
+    }
+
     buildGuideLines();
     buildSidebar();
     setCameraPreset('iso', true);
@@ -1629,6 +1667,34 @@ function flyCameraTo(pos, target) {
   };
 }
 
+// Portrait phones: widen the FOV a bit and pull the camera back so the whole unit fits horizontally
+const BASE_FOV = 40;
+function viewportFit() {
+  const aspect = window.innerWidth / window.innerHeight;
+  const refHalfW = Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2)) * 1.12; // horizontal extent kept on narrow screens
+  let fov = BASE_FOV;
+  if (aspect < 1.35) fov = Math.min(56, BASE_FOV + (1.35 - aspect) * 22);
+  const halfW = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect;
+  return { fov, dist: Math.max(1, refHalfW / halfW) };
+}
+function applyViewportFov() {
+  const { fov, dist } = viewportFit();
+  camera.fov = fov;
+  camera.aspect = window.innerWidth / window.innerHeight;
+  controls.maxDistance = 480 * dist;
+  camera.updateProjectionMatrix();
+  return dist;
+}
+function fitPresetToViewport(p, t) {
+  const dist = applyViewportFov();
+  return t.clone().add(p.clone().sub(t).multiplyScalar(dist));
+}
+const isCompact = () => window.matchMedia('(max-width: 900px), (max-height: 520px) and (orientation: landscape)').matches;
+function updateHeaderVar() {
+  const h = document.querySelector('header.topbar');
+  if (h) document.documentElement.style.setProperty('--hdr-h', `${Math.ceil(h.getBoundingClientRect().bottom + 8)}px`);
+}
+
 function setCameraPreset(mode, instant = false) {
   const presets = {
     iso:   [new THREE.Vector3(170, 128, 198), new THREE.Vector3(0, -4, 0)],
@@ -1637,7 +1703,8 @@ function setCameraPreset(mode, instant = false) {
     pcb:   [new THREE.Vector3(...VER_CFG.pcbCamPos), new THREE.Vector3(...VER_CFG.pcbCamTgt)],
     side:  [new THREE.Vector3(235, 18, 0),    new THREE.Vector3(0, -4, 0)],
   };
-  const [p, t] = presets[mode] || presets.iso;
+  let [p, t] = presets[mode] || presets.iso;
+  p = fitPresetToViewport(p, t);
   if (instant) {
     camera.position.copy(p);
     controls.target.copy(t);
@@ -1651,7 +1718,7 @@ function setCameraPreset(mode, instant = false) {
 function buildSidebar() {
   const list = document.getElementById('part-list');
   list.innerHTML = '';
-  const order = ['front_lens', 'buttons', 'front_housing', 'usb_flap', 'lcd', 'pcb', 'oring', 'battery', 'gps_patch', 'binders', 'rear_cover'];
+  const order = ['front_lens', 'buttons', 'front_housing', 'usb_flap', 'lcd', 'pcb', 'oring', 'battery', 'gps_patch', 'binders', 'rear_cover', 'insert_m8'];
 
   for (const id of order) {
     const info = PART_CATALOG[id];
@@ -1675,6 +1742,7 @@ function buildSidebar() {
         return;
       }
       selectPart(id, null, true);
+      if (isCompact()) document.getElementById('sidebar').classList.remove('open');
     });
     list.appendChild(row);
   }
@@ -1701,6 +1769,7 @@ function buildSidebar() {
       if (targetExplode < 0.5) setExplode(0.85);
       selectPart('pcb', ref, false);
       setCameraPreset('pcb');
+      if (isCompact()) document.getElementById('sidebar').classList.remove('open');
     });
     list.appendChild(row);
   }
@@ -1768,7 +1837,7 @@ function selectPart(partId, icRef = null, focusCam = false) {
     const box = new THREE.Box3().setFromObject(groups[partId]);
     const center = box.getCenter(new THREE.Vector3());
     const dir = camera.position.clone().sub(controls.target).normalize();
-    const dist = Math.max(95, box.getSize(new THREE.Vector3()).length() * 1.15);
+    const dist = Math.max(95, box.getSize(new THREE.Vector3()).length() * 1.15) * viewportFit().dist;
     flyCameraTo(center.clone().addScaledVector(dir, dist), center);
   }
 }
@@ -1817,6 +1886,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
 });
 
 renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
   const hit = hitTest(e.clientX, e.clientY);
   if (hit && hit.userData.partId) {
     const ic = hit.userData.icRef;
@@ -1837,6 +1907,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   const hit = hitTest(e.clientX, e.clientY);
   if (hit && hit.userData.partId) {
     selectPart(hit.userData.partId, hit.userData.icRef || null, false);
+    if (isCompact()) document.getElementById('sidebar').classList.remove('open');
   }
 });
 
@@ -1885,11 +1956,28 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') { e.preventDefault(); setExplode(targetExplode > 0.2 ? 0 : 1); }
   if (e.code === 'Escape') { if (isolatedPartId) toggleIsolate(isolatedPartId); selectPart(null); }
 });
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
+let _lastFitDist = viewportFit().dist;
+function onViewportChange() {
+  const prev = _lastFitDist;
+  const dist = applyViewportFov();
+  _lastFitDist = dist;
+  // keep the framing when rotating the phone
+  if (Math.abs(dist - prev) > 1e-3) {
+    camera.position.copy(controls.target.clone().add(camera.position.clone().sub(controls.target).multiplyScalar(dist / prev)));
+    controls.update();
+  }
   renderer.setSize(window.innerWidth, window.innerHeight);
-});
+  updateHeaderVar();
+}
+window.addEventListener('resize', onViewportChange);
+window.addEventListener('orientationchange', () => setTimeout(onViewportChange, 250));
+if ('ResizeObserver' in window) new ResizeObserver(updateHeaderVar).observe(document.querySelector('header.topbar'));
+updateHeaderVar();
+applyViewportFov();
+{
+  const vt = document.querySelector('.version-tabs'), act = vt && vt.querySelector('.vtab.active');
+  if (vt && act && vt.scrollWidth > vt.clientWidth) vt.scrollLeft = act.offsetLeft - (vt.clientWidth - act.offsetWidth) / 2;
+}
 
 // ============================================================================
 // 6. RENDER LOOP (Spring Explosion + Camera Glide + Shift-Light RPM Demo)
