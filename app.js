@@ -696,19 +696,24 @@ function createLcdCanvasTexture() {
   ctx.font = 'bold 26px monospace';
   ctx.fillText('14,250', 368, 96);
 
-  // Main Lap Time
-  ctx.font = 'bold 82px monospace';
-  ctx.fillText('0:48.32', 16, 178);
-
-  // Predictive Delta pill
-  ctx.fillRect(16, 194, 175, 40);
+  // Main Lap Time (left) + predictive DELTA immediately to its right (same line, key info at a glance)
+  ctx.font = 'bold 70px monospace';
+  ctx.fillText('0:48.32', 14, 176);
+  const lapW = ctx.measureText('0:48.32').width;
+  const dx = Math.ceil(14 + lapW + 10), dw = 470 - dx;
+  ctx.fillRect(dx, 116, dw, 66);
   ctx.fillStyle = '#c8e43e';
-  ctx.font = 'bold 26px monospace';
-  ctx.fillText('Δ -0.24s', 30, 223);
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('DELTA', dx + 8, 132);
+  ctx.font = 'bold 34px monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('-0.24', dx + dw - 8, 172);
+  ctx.textAlign = 'left';
 
   ctx.fillStyle = '#132008';
   ctx.font = 'bold 20px monospace';
-  ctx.fillText('BEST 0:48.56', 214, 222);
+  ctx.fillText('BEST 0:48.56', 16, 224);
+  ctx.fillText('LAST 0:48.71', 262, 224);
 
   // Bottom Telemetry Row (EGT / H2O / SPD)
   ctx.strokeStyle = '#132008';
@@ -716,9 +721,9 @@ function createLcdCanvasTexture() {
   ctx.beginPath(); ctx.moveTo(10, 248); ctx.lineTo(470, 248); ctx.stroke();
 
   ctx.font = 'bold 13px monospace';
-  ctx.fillText('EGT ESCAPE (ISO)', 18, 268);
-  ctx.fillText('AGUA H2O', 202, 268);
-  ctx.fillText('VELOCIDAD', 345, 268);
+  ctx.fillText('EXHAUST EGT', 18, 268);
+  ctx.fillText('WATER TEMP', 202, 268);
+  ctx.fillText('SPEED', 345, 268);
 
   ctx.font = 'bold 34px monospace';
   ctx.fillText('612°C', 18, 305);
@@ -2021,11 +2026,11 @@ function animate() {
         continue;
       }
       if (name === 'LED6' || name === 'LED7') {
-        // Side alarm LEDs: gentle heartbeat amber/cyan when normal, flash red at redline
-        const redline = rpmPhase > 1.0 && Math.floor(elapsed * 14) % 2 === 0;
-        m.material.color.setHex(redline ? 0xff2e43 : 0x0ea5e9);
-        m.material.emissive.setHex(redline ? 0xff2e43 : 0x0ea5e9);
-        m.material.emissiveIntensity = redline ? 3.2 : 0.45;
+        // Side alarm LEDs 1 & 2: always PURPLE — dim glow when normal, bright purple flash on alarm
+        const alarm = rpmPhase > 1.0 && Math.floor(elapsed * 14) % 2 === 0;
+        m.material.color.setHex(0x6a1bff);
+        m.material.emissive.setHex(0x6a1bff);
+        m.material.emissiveIntensity = alarm ? 2.6 : 0.5;
       } else {
         const idx = shiftOrder.indexOf(name);
         const lit = rpmPhase > (idx + 0.3) * 0.18;
