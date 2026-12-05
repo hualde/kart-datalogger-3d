@@ -59,11 +59,12 @@ if (ACTIVE_VER === 'v15') {
     ver: 'v15',
     assetBase: './assets/v15',
     meshBase: './assets/v1',
-    frontMesh: './assets/v15/front_housing.stl',
+    frontMesh: './assets/v15/front_housing.stl?v=41',
     rearMesh: './assets/v15/rear_cover.stl?v=40',
     btnMesh: './assets/v15/button_single.stl',
-    brandTitle: 'LASARTE · KART DATA LOGGER v1.5.6 SLIM — Visor 3D',
-    brandSub: '143,2 × 91,2 × 29,5 mm · ≈104 g nylon PA12 (3201PA-F) · faldones de botón 1,5 mm · tapa trasera aligerada',
+    flapMesh: './assets/v15/usb_flap.stl?v=41',
+    brandTitle: 'LASARTE · KART DATA LOGGER v1.5.7 SLIM — Visor 3D',
+    brandSub: '143,2 × 91,2 × 29,5 mm · ≈104 g nylon PA12 (3201PA-F) · USB-C estanco IPX8 con tapa abatible · faldones de botón 1,5 mm · tapa trasera aligerada',
     drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 178 SMD Top (62 lín.)',
   });
 } else if (ACTIVE_VER === 'v14') {
@@ -307,8 +308,24 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
       ['Material / Precio real', 'SLS 3201PA-F Nylon Negro · €9,15 (1 ud, JLC3DP 2026-12-05) · antes MJF PA12-HP €13,84'],
       ['Volumen', '40,2 cm³ (faldones de los 4 botones 0,9 → 1,5 mm; alivio sobre PS1)'],
       ['Ventana LCD', '79,0 × 53,0 mm (elevada Z = 21,4..25,8 mm)'],
-      ['Ranura USB-C', 'X = -49,0 mm, Z = 19,2 mm (J4 en F.Cu)'],
+      ['USB-C v1.5.7', 'Rebaje 18 × 6,8 mm para la tapa · boca a ras (Y = -43,95) · junta del conector comprimida 0,1 mm en hueco 9,84 × 4,06 · taladro ciego Ø2 para la espiga'],
       ['Sellado', 'Lengüeta compresión tórica estándar 135×1,5 mm'],
+    ],
+  },
+  usb_flap: {
+    name: 'Tapa abatible USB-C (estilo MyChron 6)',
+    sub: 'TPU 95A (prototipo) · silicona 60 Shore A (serie)',
+    swatch: '#111418',
+    tag: 'TPU · Silicona',
+    tagClass: 'tag-3d',
+    explodeZ: 42,
+    desc: 'Tapa de goma que se aloja enrasada en el rebaje de 1 mm alrededor del USB-C. Un tubo hueco entra en la boca del conector (rodea la lengüeta de contactos) y una espiga Ø2,2 mm se ancla a presión en un taladro ciego Ø2,0 mm de la carcasa, así la tapa se abre pero no se pierde. El conector USB-C ya es estanco (IPX8): la tapa protege los contactos del barro y del agua del lavado.',
+    specs: [
+      ['Archivo STL/STEP', '04_USB_Flap_TPU.stl / .step'],
+      ['Medidas', '17,6 × 6,4 × 1,0 mm + tubo 8,2 × 2,4 × 2,0 mm + espiga Ø2,2 × 1,2 mm'],
+      ['Material', 'TPU 95A impreso (prototipos) · silicona/elastómero colado 60 Shore A (serie)'],
+      ['Conector', 'SHOU HAN TYPE-C 16PFS 2J-H7.45 IPX8 (LCSC C3020050), junta de silicona contra la pared'],
+      ['Carga', 'Cualquier cargador USB 5 V ≥ 1 A (móvil, tablet, portátil) · ~580 mA · ~6 h carga completa'],
     ],
   },
   buttons: {
@@ -358,7 +375,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
       ['IMU 6 ejes', 'Bosch BMI270 (C2836813) · 3,3 V digital'],
       ['Energía Basic', 'TP4056 + Power-Path (SS34/AO3401A) + SY8089AAC'],
       ['Aislamiento EGT', 'PS1 B0303XT + U6 CA-IS3741HB + MAX31856'],
-      ['Conectores Top', 'USB-C C165948 · FPC 25p · 4× JST (fuera LCD)'],
+      ['Conectores Top', (ACTIVE_VER === 'v15' ? 'USB-C IPX8 C3020050' : 'USB-C C165948') + ' · FPC 25p · 4× JST (fuera LCD)'],
     ],
   },
   oring: {
@@ -487,7 +504,7 @@ const IC_DETAILS = {
   U10: ACTIVE_VER === 'v0' ? ['TI TPS63020DSJR', 'C15483', 'Convertidor Buck-Boost 3,3 V / 3 A (solo en v0.0).'] : ['Silergy SY8089AAC', 'C78988', 'Convertidor Buck 3,3 V / 2 A JLCPCB Basic (eficiencia ~94 %, $0 fee).'],
   U12: ['Winbond W25Q256JVEIQ', 'C179173', 'Flash NOR QSPI 32 MB externa (solo en v0.0; en v1.0 se usa la Flash interna 16 MB del ESP32-S3).'],
   PS1: ['Mornsun B0303XT-1WR3', 'C22388256', 'Convertidor DC-DC aislado 3,3 V → 3,3 V (1500 VDC) para alimentar la isla galvánica del sensor EGT.'],
-  J4:  ['HRO TYPE-C-31-M-12', 'C165948', 'Conector USB-C 16 pines reversible (carga 5 V + programación/debug nativo USB-Serial/JTAG).'],
+  J4:  [ACTIVE_VER === 'v15' ? 'SHOU HAN TYPE-C 16PFS 2J-H7.45 IPX8' : 'HRO TYPE-C-31-M-12', ACTIVE_VER === 'v15' ? 'C3020050' : 'C165948', ACTIVE_VER === 'v15' ? 'USB-C 16 pines estanco IPX8 con junta frontal de silicona; boca a ras de la carcasa (carga 5 V + USB-Serial/JTAG).' : 'Conector USB-C 16 pines reversible (carga 5 V + programación/debug nativo USB-Serial/JTAG).'],
   J6:  ['Jushuo AFD01-S25FCC-00', 'C18198547', 'Conector FPC ZIF 25 pines paso 0,5 mm para la LCD con 36 mm libres delante de la boca.'],
   J5:  ['JST S2B-PH-SM4-TB', 'C295747', 'Conector de batería LiPo 2 pines paso 2,0 mm estándar (Pin 1 abajo: VBAT+, Pin 2 arriba: BAT_N−).'],
   TP_DBG: ['Header Debug 6P (DNP)', 'DNP', '6 taladros 2,54 mm despejados sobre LED2 (3V3, TX0, RX0, GND, EN, GPIO0/BOOT) como consola serie de respaldo.'],
@@ -1013,6 +1030,18 @@ function buildPcbAssembly(topTex, botTex, components) {
       body.position.z = dir * 3.6;
       cg.add(body);
     } else if (ref === 'J4') {
+      if (ACTIVE_VER === 'v15') {
+        // SHOU HAN TYPE-C 16PFS 2J-H7.45 IPX8: steel body + black silicone ring, mouth 2.95 mm past the board edge
+        const shell = new THREE.Mesh(new THREE.BoxGeometry(9.64, 7.45, 3.86), matSteel);
+        shell.position.z = dir * 1.93;
+        cg.add(shell);
+        const ring = new THREE.Mesh(new THREE.BoxGeometry(10.04, 1.5, 4.26), matIcDark);
+        ring.position.set(0, -1.975, dir * 1.93);
+        cg.add(ring);
+        const mouth = new THREE.Mesh(new THREE.BoxGeometry(8.34, 0.3, 2.56), matIcDark);
+        mouth.position.set(0, -3.6, dir * 1.93);
+        cg.add(mouth);
+      } else {
       // HRO TYPE-C-31-M-12 brushed stainless USB-C shell
       const shell = new THREE.Mesh(new THREE.BoxGeometry(8.94, 7.3, 3.16), matSteel);
       shell.position.z = dir * 1.58;
@@ -1020,6 +1049,7 @@ function buildPcbAssembly(topTex, botTex, components) {
       const mouth = new THREE.Mesh(new THREE.BoxGeometry(8.1, 0.4, 2.3), matIcDark);
       mouth.position.set(0, -3.65, dir * 1.58);
       cg.add(mouth);
+      }
     } else if (ref === 'J6') {
       // 25-pin FPC ZIF connector (beige body + black flip-lock facing -Y)
       const beige = new THREE.Mesh(new THREE.BoxGeometry(17.6, 4.2, 1.9), matJst);
@@ -1484,8 +1514,8 @@ async function initAssembly() {
       loadSTL(VER_CFG.frontMesh || `${meshBase}/front_housing.stl`),
       loadSTL(VER_CFG.rearMesh || `${meshBase}/rear_cover.stl`),
       loadSTL(VER_CFG.btnMesh || `${meshBase}/button_single.stl`),
-      loadTex(`${base}/pcb_top.png?v=1566`),
-      loadTex(`${base}/pcb_bot.png?v=1566`),
+      loadTex(`${base}/pcb_top.png?v=1567`),
+      loadTex(`${base}/pcb_bot.png?v=1567`),
       fetch(`${base}/pcb_components.json`),
     ]);
     const comps = await compsResp.json();
@@ -1506,6 +1536,16 @@ async function initAssembly() {
     const frontGroup = registerGroup('front_housing');
     frontGroup.add(new THREE.Mesh(frontGeo, frontMat));
     tagPickable(frontGroup, 'front_housing');
+
+    // 1b. USB-C rubber flap (v1.5.7, MyChron-6 style)
+    if (VER_CFG.flapMesh && PART_CATALOG.usb_flap) {
+      const flapGeo = await loadSTL(VER_CFG.flapMesh);
+      flapGeo.computeVertexNormals();
+      const flapMat = new THREE.MeshStandardMaterial({ color: 0x121417, roughness: 0.85, metalness: 0.0 });
+      const flapGroup = registerGroup('usb_flap');
+      flapGroup.add(new THREE.Mesh(flapGeo, flapMat));
+      tagPickable(flapGroup, 'usb_flap');
+    }
 
     // 2. 4x Individual Glove Buttons (cloned from real PA12 single plunger STL — Natural Gray PA12-HP)
     const btnMat = new THREE.MeshStandardMaterial({
@@ -1611,10 +1651,11 @@ function setCameraPreset(mode, instant = false) {
 function buildSidebar() {
   const list = document.getElementById('part-list');
   list.innerHTML = '';
-  const order = ['front_lens', 'buttons', 'front_housing', 'lcd', 'pcb', 'oring', 'battery', 'gps_patch', 'binders', 'rear_cover'];
+  const order = ['front_lens', 'buttons', 'front_housing', 'usb_flap', 'lcd', 'pcb', 'oring', 'battery', 'gps_patch', 'binders', 'rear_cover'];
 
   for (const id of order) {
     const info = PART_CATALOG[id];
+    if (!info || !groups[id]) continue;
     const row = document.createElement('div');
     row.className = 'part-item';
     row.dataset.id = id;

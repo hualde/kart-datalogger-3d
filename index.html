@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LASARTE Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.5.6)</title>
+  <title>LASARTE Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.5.7)</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -25,7 +25,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1 id="brand-title">LASARTE · KART DATA LOGGER v1.5.6 SLIM — Visor 3D</h1>
+        <h1 id="brand-title">LASARTE · KART DATA LOGGER v1.5.7 SLIM — Visor 3D</h1>
         <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Ojal RPM 13×5,5 + 2× Binder 4p · 145 SMD</span>
       </div>
     </div>
@@ -60,7 +60,7 @@
       </button>
       <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.5">
         <span class="vtab-name">📋 Cambios</span>
-        <span class="vtab-meta">v0→v1.5.6</span>
+        <span class="vtab-meta">v0→v1.5.7</span>
       </button>
       <button class="vtab vtab-price" id="btn-open-price" type="button" title="Ver desglose de precios y escalado v1.5 para 1, 100 y 1000 unidades">
         <span class="vtab-name">💶 Precios</span>
@@ -106,7 +106,7 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-jlcpcb">EVOLUCIÓN DE INGENIERÍA · COST-DOWN NIVEL A + B</span>
-          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 → v1.5.5 → v1.5.6 (Final)</h2>
+          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 → v1.5.5 → v1.5.6 → v1.5.7 (Final)</h2>
         </div>
         <button class="insp-close" id="btn-close-diff" title="Cerrar (Esc)">✕</button>
       </div>
@@ -129,7 +129,8 @@
             <tr><td>9</td><td><strong>Stock JLCPCB y vista previa (v1.5.3–v1.5.4)</strong></td><td class="delta-good"><code>Q7</code> → TECH PUBLIC FS8205A (<code>C2830320</code>), <code>C61</code> → <code>C105976</code>; CPL <code>Q7</code> 0° / <code>U12</code> 90°; serigrafía recolocada</td></tr>
             <tr><td>10</td><td><strong>Validación final pre-JLCPCB (v1.5.5)</strong></td><td class="delta-good">Netlist pin a pin, barrera ISO en 4 capas, BOM/CPL/gerbers: sin errores. Nodo LX <code>TPS_L1</code> 0,15 → 0,8 mm y cuellos de potencia ensanchados; stackup <code>JLC04161H-3313</code> (antena GPS 50 Ω)</td></tr>
             <tr><td>11</td><td><strong>Carcasa y paso de cables (v1.5.6)</strong></td><td class="delta-good">Carcasa en SLS 3201PA-F (€26,19 frente a €39,69). Faldones de botón 0,9 → 1,5 mm. Interferencia con <code>PS1</code> corregida (alivio en el faldón y pestaña de pulsador 16,4 mm). Tapa trasera −4,7 cm³. <strong>PCB con 2 muescas de paso de cables</strong> (der. hacia J2A/J2B; izq. para el electrodo RPM y la batería): antes los cables tenían que pasar por un hueco de 0,9 mm. DRC sin cambios.</td></tr>
-            <tr class="row-total"><td></td><td><strong>Verificación v1.5.6</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 62 líneas / 178 SMD · carrito real v1.5.6 €264,39 + envío</strong></td></tr>
+            <tr><td>12</td><td><strong>USB-C estanco con tapa (v1.5.7)</strong></td><td class="delta-good">El USB-C anterior quedaba 4 mm hacia dentro y la mayoría de cables no llegaban a conectar. Nuevo conector <strong>IPX8 SHOU HAN TYPE-C 16PFS 2J-H7.45</strong> (<code>C3020050</code>) con junta de silicona contra la pared: la boca queda a ras del rebaje y el puerto es estanco. <strong>Tapa abatible de goma</strong> estilo MyChron 6 (TPU en prototipo, silicona en serie) anclada con espiga. Carga con cualquier cargador de móvil/tablet (5 V, ~580 mA). DRC sin cambios.</td></tr>
+            <tr class="row-total"><td></td><td><strong>Verificación v1.5.7</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 62 líneas / 178 SMD · carrito real v1.5.6 €264,39 + envío</strong></td></tr>
           </tbody>
         </table>
         <h3 class="diff-sec-title">v1.3 → v1.4 · Entrada RPM sin contacto (AiM / Alfano) + 2× Binder 4p independientes (<code>hw-v1.4</code>)</h3>
@@ -508,6 +509,6 @@
     <button class="btn cam-btn" data-cam="side">Perfil</button>
   </div>
 
-  <script type="module" src="./app.js?v=40"></script>
+  <script type="module" src="./app.js?v=41"></script>
 </body>
 </html>
