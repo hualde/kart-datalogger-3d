@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ============================================================================
 // 0. VERSION CONFIGURATION (v0.0 · v1.0 Slim Cost-Down · v1.1 Correcciones · v1.2 Auditoría · v1.3 Final)
@@ -406,17 +407,18 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     ],
   },
   binders: {
-    name: '2× Conectores IP67 Binder 712 + Cables',
-    sub: 'RPM 3p (Izq) · Temperaturas 4p/7p (Der)',
+    name: '2× Conectores IP67 Binder 712 4p + latiguillos',
+    sub: 'Agua (izq.) · EGT escape (der.)',
     swatch: '#9ca3af',
     tag: 'EXTERNO · Mouser / DigiKey',
     tagClass: 'tag-ext',
     explodeZ: -48,
-    desc: 'Dos conectores circulares subminiatura roscados M9×0,5 IP67 montados simétricamente en la tapa trasera con latiguillos cortos JST GH hacia la cara F.Cu de la PCB.',
+    desc: 'Dos bases hembra subminiatura Binder serie 712 (M9×0,5, IP67) en la tapa trasera: tuerca hexagonal de panel por fuera, brida con junta tórica y copas de soldadura por dentro. El de agua se muestra con su latiguillo enchufado; el de escape destapado, con los 4 contactos dorados y la chaveta de codificación. Cableado interno a los JST GH J2B/J2A de la PCB. Incluye el electrodo de cobre del RPM sin contacto, pegado por dentro de la tapa detrás del ojal.',
     specs: [
-      ['Conector RPM (3p)', 'Binder 09-0408-00-03 → J3_INT (bahía izq)'],
-      ['Conector Temps (4p)', 'Binder 09-0412-00-04 → J2A (EGT) + J2B (Agua)'],
-      ['Alternativa Nivel B', 'Conectores IP67 M9/Weipu (~€8 pareja)'],
+      ['Agua (izq.)', 'Binder 09-0412-00-04 → J2B (PT100 AiM / NTC 10k Alfano)'],
+      ['EGT escape (der.)', 'Binder 09-0412-00-04 → J2A (termopar K aislado)'],
+      ['Latiguillo exterior', 'Binder 79-1409-12-04 · macho 4p · 2 m PUR'],
+      ['RPM (sin conector)', 'Cable AiM MC-004 / Alfano A1600 por el ojal exterior → electrodo de cobre 20 × 10 mm por dentro → J3_INT.1'],
     ],
   },
   rear_cover: {
@@ -539,6 +541,10 @@ scene.add(fillLight);
 const rimLight = new THREE.DirectionalLight(0x00d285, 0.55);
 rimLight.position.set(0, -140, -110);
 scene.add(rimLight);
+
+// Mapa de entorno (estudio) solo para los metales de conectores: sin él, metalness ~0,9 se ve negro
+const pmremGen = new THREE.PMREMGenerator(renderer);
+const studioEnv = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
 
 // Subtle engineering grid far below
 const grid = new THREE.GridHelper(340, 34, 0x263248, 0x151c29);
@@ -1268,6 +1274,149 @@ function buildBinders() {
   tagPickable(g, 'binders');
 }
 
+// v1.4+ : 2× Binder 712 4p IP67 (09-0412-00-04) — modelo detallado.
+//   Izq. (-46,-19) = Agua → J2B · Der. (+46,-19) = EGT escape → J2A.
+//   Exterior (-Z): tuerca hexagonal de panel + casquillo roscado M9×0,5. El de agua lleva enchufado su
+//   latiguillo 79-1409-12-04 (tuerca moleteada + cuerpo + manguito estriado + cable PUR); el de escape va
+//   destapado para ver la cara de contactos. Interior (+Z): brida + tórica, cuerpo roscado, aislante, copas
+//   de soldadura con termorretráctil y cableado hasta J2A/J2B por el hueco entre el borde de la PCB y la pared.
+function buildBinders712() {
+  const g = registerGroup('binders');
+  const env = { envMap: studioEnv, envMapIntensity: 1.0 };
+  const nickel = new THREE.MeshStandardMaterial({ color: 0xc9cdd3, metalness: 0.92, roughness: 0.28, ...env });
+  const nickelDark = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 0.9, roughness: 0.38, ...env });
+  const pbt = new THREE.MeshStandardMaterial({ color: 0x17191e, metalness: 0.05, roughness: 0.72, envMap: studioEnv, envMapIntensity: 0.35 });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x0d0e10, metalness: 0.0, roughness: 0.9 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd8a93a, metalness: 0.95, roughness: 0.22, ...env });
+  const pur = new THREE.MeshStandardMaterial({ color: 0x1c1e23, metalness: 0.05, roughness: 0.82, envMap: studioEnv, envMapIntensity: 0.45 });
+  const shrink = new THREE.MeshStandardMaterial({ color: 0x101114, metalness: 0.1, roughness: 0.55 });
+
+  // Sólido de revolución a partir de un perfil [[r, z], ...] (eje Z)
+  const lathe = (prof, mat, seg = 64) => {
+    const m = new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, z]) => new THREE.Vector2(r, z)), seg), mat);
+    m.rotation.x = Math.PI / 2; // eje Y de la revolución → eje Z del ensamblaje
+    m.material.side = THREE.DoubleSide;
+    return m;
+  };
+  // Perfil roscado (dientes de sierra) entre z0 y z1
+  const threadProf = (rIn, rOut, z0, z1, pitch) => {
+    const pts = [[0, z0], [rIn, z0]];
+    const n = Math.max(1, Math.round(Math.abs(z1 - z0) / pitch));
+    const dz = (z1 - z0) / n;
+    for (let i = 0; i < n; i++) { pts.push([rOut, z0 + dz * (i + 0.5)]); pts.push([rIn, z0 + dz * (i + 1)]); }
+    pts.push([0, z1]);
+    return pts;
+  };
+  // Prisma moleteado (engranaje fino) extruido en Z
+  const knurl = (r, depth, z0, mat, teeth = 40) => {
+    const sh = new THREE.Shape();
+    for (let i = 0; i <= teeth * 2; i++) {
+      const a = (i / (teeth * 2)) * Math.PI * 2;
+      const rr = i % 2 ? r : r - 0.32;
+      if (i === 0) sh.moveTo(rr * Math.cos(a), rr * Math.sin(a)); else sh.lineTo(rr * Math.cos(a), rr * Math.sin(a));
+    }
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 1 }), mat);
+    m.position.z = z0;
+    return m;
+  };
+  const hexNut = (rc, h, zc, mat) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rc, rc, h, 6), mat);
+    m.rotation.x = Math.PI / 2; m.position.z = zc; return m;
+  };
+
+  const CONNS = [
+    { x: -46.0, y: -19.0, mated: true, wires: [0xf2f2f2, 0xd62828], path: [[-40, -14, 14.6], [0, -6.5, 14.9], [58, -4.0, 14.9], [67.4, -3.0, 15.2], [67.5, -2.4, 18.8], [64.5, -2.1, 21.0]], target: [61.5, -2.0] },
+    { x: +46.0, y: -19.0, mated: false, wires: [0xf4d03f, 0xd62828], path: [[54, -16.5, 14.6], [64, -12.6, 15.0], [67.4, -12.0, 15.3], [67.5, -11.8, 18.8], [64.5, -11.6, 21.0]], target: [61.5, -11.6] },
+  ];
+
+  for (const c of CONNS) {
+    const bg = new THREE.Group();
+    bg.position.set(c.x, c.y, 0);
+
+    // ── Exterior (fuera de la tapa trasera, z < 0)
+    bg.add(hexNut(6.35, 2.0, -1.0, nickel));                                  // tuerca de panel SW11
+    bg.add(lathe(threadProf(4.22, 4.5, -2.0, -8.2, 0.5), nickel));            // casquillo roscado M9×0,5
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.28, 10, 48), nickelDark);
+    lip.position.z = -8.2; bg.add(lip);                                       // labio de la boca
+
+    if (c.mated) {
+      // Latiguillo 79-1409-12-04 enchufado
+      bg.add(knurl(5.3, 7.6, -10.6, nickel));                                 // tuerca moleteada (z -10,6..-3,0)
+      bg.add(lathe([[0, -10.6], [4.7, -10.6], [4.6, -12.5], [4.1, -15.5], [3.7, -17.2], [0, -17.2]], nickelDark));
+      const boot = [[0, -17.2], [3.35, -17.2]];
+      for (let i = 0; i < 9; i++) { const z = -17.2 - i * 1.1; const r = 3.35 - i * 0.09; boot.push([r - 0.32, z - 0.55]); boot.push([r, z - 1.1]); }
+      boot.push([2.35, -28.0]); boot.push([0, -28.0]);
+      bg.add(lathe(boot, rubber));                                            // manguito estriado
+      const cab = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, -27.5), new THREE.Vector3(0, -1.5, -37), new THREE.Vector3(0, -9, -45),
+        new THREE.Vector3(0, -22, -49), new THREE.Vector3(0, -40, -50.5),
+      ]);
+      bg.add(new THREE.Mesh(new THREE.TubeGeometry(cab, 48, 2.2, 16, false), pur)); // cable PUR 4×0,25
+    } else {
+      // Boca destapada: aislante con 4 contactos hembra dorados + chaveta de codificación
+      const bore = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 0.8, 40, 1, true), pbt);
+      bore.material = pbt.clone(); bore.material.side = THREE.BackSide;
+      bore.rotation.x = Math.PI / 2; bore.position.z = -7.85; bg.add(bore);
+      const face = new THREE.Mesh(new THREE.CircleGeometry(3.6, 40), pbt);
+      face.rotation.x = Math.PI; face.position.z = -7.45; bg.add(face);
+      for (let k = 0; k < 4; k++) {
+        const a = Math.PI / 4 + k * Math.PI / 2;
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.33, 0.58, 20), gold);
+        ring.rotation.x = Math.PI; ring.position.set(Math.cos(a) * 1.55, Math.sin(a) * 1.55, -7.47); bg.add(ring);
+        const hole = new THREE.Mesh(new THREE.CircleGeometry(0.33, 16), rubber);
+        hole.rotation.x = Math.PI; hole.position.set(Math.cos(a) * 1.55, Math.sin(a) * 1.55, -7.46); bg.add(hole);
+      }
+      const key = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.9), pbt);
+      key.position.set(0, 3.25, -7.85); bg.add(key);
+    }
+
+    // ── Interior (dentro de la tapa, suelo z = 0..2,4)
+    const flange = lathe([[0, 2.4], [5.6, 2.4], [5.6, 3.3], [4.6, 3.6], [0, 3.6]], nickel);
+    bg.add(flange);
+    const oring = new THREE.Mesh(new THREE.TorusGeometry(4.9, 0.32, 10, 48), rubber);
+    oring.position.z = 2.72; bg.add(oring);
+    bg.add(lathe(threadProf(4.05, 4.3, 3.6, 9.6, 0.5), nickelDark));         // cuerpo trasero
+    bg.add(lathe([[0, 9.6], [3.9, 9.6], [3.9, 10.7], [0, 10.7]], pbt));       // aislante trasero
+    for (let k = 0; k < 4; k++) {
+      const a = Math.PI / 4 + k * Math.PI / 2;
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 2.0, 12, 1, true), gold);
+      cup.material.side = THREE.DoubleSide;
+      cup.rotation.x = Math.PI / 2; cup.position.set(Math.cos(a) * 1.55, Math.sin(a) * 1.55, 11.7); bg.add(cup);
+    }
+    g.add(bg);
+
+    // Cableado interno (2 hilos usados) con termorretráctil en las copas
+    c.wires.forEach((col, i) => {
+      const a = Math.PI / 4 + i * Math.PI / 2;
+      const sx = c.x + Math.cos(a) * 1.55, sy = c.y + Math.sin(a) * 1.55;
+      const hs = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 2.8, 12), shrink);
+      hs.rotation.x = Math.PI / 2; hs.position.set(sx, sy, 13.4); g.add(hs);
+      const off = (i - 0.5) * 0.95;
+      const pts = [new THREE.Vector3(sx, sy, 12.2), new THREE.Vector3(sx, sy, 14.0)]
+        .concat(c.path.map(([x, y, z]) => new THREE.Vector3(x, y + off, z)))
+        .concat([new THREE.Vector3(c.target[0] + off, c.target[1], 22.6)]);
+      const curve = new THREE.CatmullRomCurve3(pts);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.42, 8, false),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 })));
+    });
+  }
+
+  // Electrodo RPM sin contacto: parche de cinta de cobre 20 × 10 mm pegado por dentro de la tapa (z = 2,4),
+  // justo detrás del ojal exterior (-46, -2,5), con hilo blindado corto hasta J3_INT.1 (RPM_RAW).
+  const copper = new THREE.MeshStandardMaterial({ color: 0xc77b4a, metalness: 0.95, roughness: 0.3, envMap: studioEnv, envMapIntensity: 1.0 });
+  const patch = new THREE.Mesh(new THREE.BoxGeometry(20, 10, 0.08), copper);
+  patch.position.set(-46, -2.5, 2.44); g.add(patch);
+  const solder = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 10), new THREE.MeshStandardMaterial({ color: 0xb9bdc4, metalness: 0.9, roughness: 0.35, envMap: studioEnv }));
+  solder.scale.z = 0.45; solder.position.set(-53.5, -2.5, 2.7); g.add(solder);
+  const rpmCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-53.5, -2.5, 2.9), new THREE.Vector3(-58, -2.5, 6.5), new THREE.Vector3(-65.5, -2.6, 12.5),
+    new THREE.Vector3(-67.5, -2.6, 15.2), new THREE.Vector3(-67.5, -2.5, 18.8), new THREE.Vector3(-63, -2.5, 21.0),
+    new THREE.Vector3(-59.6, -2.5, 22.6),
+  ]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(rpmCurve, 90, 0.5, 10, false), new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.5 })));
+  tagPickable(g, 'binders');
+}
+
 // Build subtle vertical explosion alignment rails
 function buildGuideLines() {
   const mat = new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 2.5, gapSize: 2.0, transparent: true, opacity: 0 });
@@ -1354,7 +1503,7 @@ async function initAssembly() {
     buildGpsPatch();
 
     // 8. 2x Binder 712 + JST GH harnesses
-    buildBinders();
+    if (ACTIVE_VER === 'v14' || ACTIVE_VER === 'v15') buildBinders712(); else buildBinders();
 
     // 9. Rear Cover (real PA12 MJF mesh with integral helical M8x1.25 blind thread!)
     const rearMat = new THREE.MeshStandardMaterial({
