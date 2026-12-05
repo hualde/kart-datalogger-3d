@@ -345,14 +345,14 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   pcb: {
     name: 'PCB 4L 1 Cara HASL (178 SMD Top)',
-    sub: '134 × 82 × 1,6 mm · Top Only · 2 muescas de paso de cables · €238,35',
+    sub: '134 × 82 × 1,6 mm · Top Only · 2 muescas de paso de cables · €238,20',
     swatch: '#1f8a4c',
     tag: 'JLCPCB · v1.5.5 1-CARA',
     tagClass: 'tag-jlcpcb',
     explodeZ: 0,
     desc: 'Placa comercial v1.5.5 de 4 capas LeadFree HASL (stackup JLC04161H-3313) con el 100 % de los 178 componentes SMD en la cara superior F.Cu (0 piezas en B.Cu, 62 líneas BOM, rotaciones verificadas en la vista previa JLCPCB). Mantiene GPS 25 Hz, IMU BMI270, aislamiento galvánico EGT 1500 V (≥2,5 mm) y 0 errores DRC.',
     specs: [
-      ['Presupuesto real', '€34,96 (5 PCB HASL) + €203,39 (2 PCBA 1 cara, 62 líneas / 178 piezas)'],
+      ['Presupuesto real', '€34,96 (5 PCB HASL) + €203,24 (2 PCBA 1 cara, 62 líneas / 178 piezas)'],
       ['MCU + Flash', 'ESP32-S3-WROOM-1-N16R8 (16 MB Flash interna)'],
       ['GNSS 25 Hz', 'u-blox MAX-M10S-00B (C4153167) + L_BT (C12100)'],
       ['IMU 6 ejes', 'Bosch BMI270 (C2836813) · 3,3 V digital'],
