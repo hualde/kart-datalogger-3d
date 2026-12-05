@@ -421,7 +421,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   rear_cover: {
     name: 'Tapa Trasera Slim PA12 + Rosca M8',
-    sub: '143,2 × 91,2 × 16,0 mm · 64,8 g · €22,34',
+    sub: '143,2 × 91,2 × 16,0 mm · 59,5 cm³ · €14,62',
     swatch: '#2c3340',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
