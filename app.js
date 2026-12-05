@@ -258,7 +258,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     name: 'Antena GPS/GNSS Activa 25×25 mm',
     sub: 'Taoglas AP.25F.07.0078A · U.FL 78 mm',
     swatch: '#d9c598', tag: 'EXTERNO · DigiKey', tagClass: 'tag-ext', explodeZ: -32,
-    desc: 'Antena cerámica patch activa 2-stage LNA + SAW para 25 Hz GNSS (GPS+Galileo+GLONASS+BeiDou).',
+    desc: 'Antena cerámica patch activa 2-stage LNA + SAW, sintonizada en 1575,42 MHz (GPS L1 + Galileo E1).',
     specs: [['Modelo', 'Taoglas AP.25F.07.0078A (25×25×8 mm)'], ['Bias-Tee PCB', '3,3 V vía L_BT (C12100) + R51']],
   },
   binders: {
@@ -397,7 +397,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     tag: 'EXTERNO · DigiKey / Mouser',
     tagClass: 'tag-ext',
     explodeZ: -30,
-    desc: 'Antena cerámica patch activa de 2 etapas LNA + filtro SAW para GPS/Galileo/GLONASS/BeiDou a 25 Hz. Alojada en su cuna dedicada de 25,8 × 25,8 mm en la tapa trasera plástica.',
+    desc: 'Antena cerámica patch activa de 2 etapas LNA + filtro SAW, sintonizada en 1575,42 MHz (GPS L1 + Galileo E1; recomendado 18–20 Hz). Alojada en su cuna dedicada de 25,8 × 25,8 mm en la tapa trasera plástica.',
     specs: [
       ['Modelo real', 'Taoglas AP.25F.07.0078A (o alt. Abracon ~€9)'],
       ['Dimensiones', '25,0 × 25,0 × 8,0 mm (cuna 25,8 × 25,8 mm)'],
@@ -474,7 +474,7 @@ if (ACTIVE_VER === 'v12') {
 // Detailed descriptions for clicking directly on major PCB ICs
 const IC_DETAILS = {
   U1:  ['ESP32-S3-WROOM-1-N16R8', 'C2913202', ACTIVE_VER === 'v0' ? 'MCU Dual-Core 240 MHz + BLE 5.0 + Wi-Fi + 16 MB Flash + 8 MB PSRAM.' : 'MCU Dual-Core 240 MHz + BLE 5.0 + Wi-Fi + 16 MB Flash interna (~12 MB telemetría = 5–8 h a 25 Hz) + 8 MB PSRAM.'],
-  U2:  ['u-blox MAX-M10S-00B', 'C4153167', 'Receptor GNSS multiconstelación 25 Hz reales (GPS+Galileo+GLONASS+BeiDou) con LNA y filtro SAW internos.'],
+  U2:  ['u-blox MAX-M10S-00B', 'C4153167', 'Receptor GNSS multiconstelación con LNA y filtro SAW internos: 18–20 Hz con GPS+Galileo (25 Hz con una sola constelación).'],
   U3:  ['Bosch BMI270', 'C2836813', 'IMU 6 ejes (acelerómetro ±16 g + giroscopio ±2000 °/s) para fuerzas G laterales/longitudinales y mapa de circuito.'],
   U5:  ['MAX31856MUD+', 'C116632', 'Conversor de termopar tipo K (EGT escape hasta 1000 °C) con compensación de unión fría, en isla aislada 1500 V.'],
   U6:  ['CA-IS3741HB', 'C3647120', 'Aislador digital SPI de 4 canales (3,75 kVrms) cruzando la barrera galvánica de ≥2,5 mm.' + (IS_V1X ? ' v1.1+: salida VO4 en red dedicada TC_MISO → GPIO13 y GNDA/GNDB conectadas.' : '')],
