@@ -62,7 +62,7 @@ if (ACTIVE_VER === 'v15') {
     frontMesh: './assets/v15/front_housing.stl',
     rearMesh: './assets/v15/rear_cover.stl',
     btnMesh: './assets/v15/button_single.stl',
-    brandTitle: 'LASARTE · KART DATA LOGGER v1.5.5 SLIM — Visor 3D',
+    brandTitle: 'LASARTE · KART DATA LOGGER v1.5.6 SLIM — Visor 3D',
     brandSub: '143,2 × 91,2 × 29,5 mm · ≈104 g nylon PA12 (3201PA-F) · faldones de botón 1,5 mm · tapa trasera aligerada',
     drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 178 SMD Top (62 lín.)',
   });
@@ -345,7 +345,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
   },
   pcb: {
     name: 'PCB 4L 1 Cara HASL (178 SMD Top)',
-    sub: '134 × 82 × 1,6 mm · Top Only · €238,35 (2026-12-05)',
+    sub: '134 × 82 × 1,6 mm · Top Only · 2 muescas de paso de cables · €238,35',
     swatch: '#1f8a4c',
     tag: 'JLCPCB · v1.5.5 1-CARA',
     tagClass: 'tag-jlcpcb',
@@ -604,6 +604,23 @@ function makeRoundedRectShape(w, h, r) {
   s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
   return s;
 }
+
+// Contorno PCB v1.5.6: rectángulo 134 × 82 r4 con 2 muescas de paso de cables
+// (der. y -6,15..-8,35 hasta x 64 → cables Binder a J2A/J2B · izq. y -2,5..-5,5 hasta x -64 → electrodo RPM + batería)
+function makePcbShapeNotched() {
+  const s = new THREE.Shape(), r = 4.0, f = 0.5;
+  s.moveTo(-63, -41);
+  s.lineTo(63, -41); s.quadraticCurveTo(67, -41, 67, -37);
+  s.lineTo(67, -8.35); s.lineTo(64 + f, -8.35); s.quadraticCurveTo(64, -8.35, 64, -8.35 + f);
+  s.lineTo(64, -6.15 - f); s.quadraticCurveTo(64, -6.15, 64 + f, -6.15); s.lineTo(67, -6.15);
+  s.lineTo(67, 37); s.quadraticCurveTo(67, 41, 63, 41);
+  s.lineTo(-63, 41); s.quadraticCurveTo(-67, 41, -67, 37);
+  s.lineTo(-67, -2.5); s.lineTo(-64 - f, -2.5); s.quadraticCurveTo(-64, -2.5, -64, -2.5 - f);
+  s.lineTo(-64, -5.5 + f); s.quadraticCurveTo(-64, -5.5, -64 - f, -5.5); s.lineTo(-67, -5.5);
+  s.lineTo(-67, -37); s.quadraticCurveTo(-67, -41, -63, -41);
+  return s;
+}
+const pcbOutline = () => (ACTIVE_VER === 'v15' ? makePcbShapeNotched() : makeRoundedRectShape(134.0, 82.0, 4.0));
 
 // Helper: live kart telemetry LCD canvas texture
 function createLcdCanvasTexture() {
@@ -896,7 +913,7 @@ function buildPcbAssembly(topTex, botTex, components) {
   const pcbZBot = VER_CFG.zPcbBot, pcbH = 1.6, pcbZTop = VER_CFG.zPcbTop;
 
   // FR4 PCB substrate with rounded 4 mm corners & 6 mounting holes
-  const shape = makeRoundedRectShape(134.0, 82.0, 4.0);
+  const shape = pcbOutline();
   const holes = [[-61.5, 35.5], [61.5, 35.5], [-61.5, -35.5], [-18.0, -35.5], [18.0, -35.5], [61.5, -35.5]];
   for (const [hx, hy] of holes) {
     const p = new THREE.Path();
@@ -917,7 +934,7 @@ function buildPcbAssembly(topTex, botTex, components) {
 
   // Clip rounded corners neatly using a ShapeGeometry with exact 0..1 UVs
   function makePcbFaceGeo() {
-    const faceShape = makeRoundedRectShape(134.0, 82.0, 4.0);
+    const faceShape = pcbOutline();
     for (const [hx, hy] of holes) {
       const p = new THREE.Path();
       p.absarc(hx, hy, 1.5, 0, Math.PI * 2, true);
@@ -1123,7 +1140,8 @@ function buildBattery() {
     new THREE.BoxGeometry(3.2, 35.6, 10.1),
     new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.15, transparent: true, opacity: 0.9 })
   );
-  kapton.position.set(bx + 33.0, by, bz + 5.0);
+  const batLeft = ACTIVE_VER === 'v15'; // v1.5.6: salida de cables a la izquierda (J5 en -48,5 / -2,5)
+  kapton.position.set(batLeft ? bx - 33.0 : bx + 33.0, by, bz + 5.0);
   g.add(kapton);
 
   // Label decal on battery
@@ -1143,6 +1161,21 @@ function buildBattery() {
   label.position.set(bx - 2, by, bz + 10.05);
   g.add(label);
 
+  if (batLeft) {
+    // 2 hilos JST-PH (rojo +, negro −) desde el PCM izquierdo, por la muesca izquierda de la PCB, hasta J5
+    [0xef4444, 0x1e293b].forEach((col, i) => {
+      const dy = (i - 0.5) * 1.2;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(bx - 34.0, by + 8.0 + dy, bz + 6.5), new THREE.Vector3(-40, 12 + dy, bz + 10.5),
+        new THREE.Vector3(-56, 0 + dy, 14.6), new THREE.Vector3(-65.8, -3.4 + dy * 0.5, 15.0),
+        new THREE.Vector3(-65.8, -3.4 + dy * 0.5, 18.4), new THREE.Vector3(-58, -2.5 + dy, 20.4),
+        new THREE.Vector3(-51.0, -2.5 + dy, 19.6),
+      ]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 90, 0.55, 8, false), new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 })));
+    });
+    tagPickable(g, 'battery');
+    return;
+  }
   // 3-wire harness (Red +, White NTC, Black -) going out towards J5 (+57.5, +24.5)
   const wireColors = [0xef4444, 0xf8fafc, 0x1e293b];
   wireColors.forEach((col, i) => {
@@ -1279,7 +1312,7 @@ function buildBinders() {
 //   Exterior (-Z): tuerca hexagonal de panel + casquillo roscado M9×0,5. El de agua lleva enchufado su
 //   latiguillo 79-1409-12-04 (tuerca moleteada + cuerpo + manguito estriado + cable PUR); el de escape va
 //   destapado para ver la cara de contactos. Interior (+Z): brida + tórica, cuerpo roscado, aislante, copas
-//   de soldadura con termorretráctil y cableado hasta J2A/J2B por el hueco entre el borde de la PCB y la pared.
+//   de soldadura con termorretráctil y cableado hasta J2A/J2B por la muesca derecha del borde de la PCB (v1.5.6).
 function buildBinders712() {
   const g = registerGroup('binders');
   const env = { envMap: studioEnv, envMapIntensity: 1.0 };
@@ -1325,8 +1358,8 @@ function buildBinders712() {
   };
 
   const CONNS = [
-    { x: -46.0, y: -19.0, mated: true, wires: [0xf2f2f2, 0xd62828], path: [[-40, -14, 14.6], [0, -6.5, 14.9], [58, -4.0, 14.9], [67.4, -3.0, 15.2], [67.5, -2.4, 18.8], [64.5, -2.1, 21.0]], target: [61.5, -2.0] },
-    { x: +46.0, y: -19.0, mated: false, wires: [0xf4d03f, 0xd62828], path: [[54, -16.5, 14.6], [64, -12.6, 15.0], [67.4, -12.0, 15.3], [67.5, -11.8, 18.8], [64.5, -11.6, 21.0]], target: [61.5, -11.6] },
+    { x: -46.0, y: -19.0, mated: true, wires: [0xf2f2f2, 0xd62828], path: [[-40, -14, 14.6], [0, -6.5, 14.9], [56, -7.0, 14.9], [65.9, -7.25, 15.0], [65.9, -7.25, 18.4], [63.5, -4.0, 20.8]], target: [61.5, -2.0] },
+    { x: +46.0, y: -19.0, mated: false, wires: [0xf4d03f, 0xd62828], path: [[54, -15.0, 14.6], [62, -9.0, 14.9], [64.9, -7.25, 15.0], [64.9, -7.25, 18.4], [63.2, -10.0, 20.8]], target: [61.5, -11.6] },
   ];
 
   for (const c of CONNS) {
@@ -1409,8 +1442,8 @@ function buildBinders712() {
   const solder = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 10), new THREE.MeshStandardMaterial({ color: 0xb9bdc4, metalness: 0.9, roughness: 0.35, envMap: studioEnv }));
   solder.scale.z = 0.45; solder.position.set(-53.5, -2.5, 2.7); g.add(solder);
   const rpmCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-53.5, -2.5, 2.9), new THREE.Vector3(-58, -2.5, 6.5), new THREE.Vector3(-65.5, -2.6, 12.5),
-    new THREE.Vector3(-67.5, -2.6, 15.2), new THREE.Vector3(-67.5, -2.5, 18.8), new THREE.Vector3(-63, -2.5, 21.0),
+    new THREE.Vector3(-53.5, -2.5, 2.9), new THREE.Vector3(-58, -3.2, 6.5), new THREE.Vector3(-64.6, -4.6, 12.5),
+    new THREE.Vector3(-64.9, -4.7, 15.0), new THREE.Vector3(-64.9, -4.7, 18.4), new THREE.Vector3(-62, -3.0, 21.0),
     new THREE.Vector3(-59.6, -2.5, 22.6),
   ]);
   g.add(new THREE.Mesh(new THREE.TubeGeometry(rpmCurve, 90, 0.5, 10, false), new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.5 })));
@@ -1451,8 +1484,8 @@ async function initAssembly() {
       loadSTL(VER_CFG.frontMesh || `${meshBase}/front_housing.stl`),
       loadSTL(VER_CFG.rearMesh || `${meshBase}/rear_cover.stl`),
       loadSTL(VER_CFG.btnMesh || `${meshBase}/button_single.stl`),
-      loadTex(`${base}/pcb_top.png`),
-      loadTex(`${base}/pcb_bot.png`),
+      loadTex(`${base}/pcb_top.png?v=1566`),
+      loadTex(`${base}/pcb_bot.png?v=1566`),
       fetch(`${base}/pcb_components.json`),
     ]);
     const comps = await compsResp.json();
