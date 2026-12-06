@@ -73,6 +73,7 @@ if (IS_V15P) {
   });
   if (IS_V16) Object.assign(VER_CFG, {
     ver: 'v16',
+    assetBase: './assets/v16', // misma PCB que v1.5.8; BOM con R27/R29 Yageo 0,1 %
     frontMesh: './assets/v16/front_housing.stl?v=45',
     bootMesh: './assets/v16/button_boot.stl?v=45',
     brandTitle: 'LASARTE · KART DATA LOGGER v1.6.1 SLIM — Visor 3D',
@@ -190,6 +191,110 @@ document.getElementById('btn-price-go-diff').addEventListener('click', () => { s
 priceModal.addEventListener('click', (e) => { if (e.target === priceModal) setPriceModal(false); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setPriceModal(false); });
 if (_urlParams.get('prices') === '1') setPriceModal(true);
+
+// Gráfico de queso: desglose de costes de la unidad central (pestaña Precios).
+// Mismos importes que la tabla de abajo; el color va con el bloque, no con su posición.
+(function buildCostPie() {
+  const svg = document.getElementById('cost-pie-svg');
+  if (!svg) return;
+  const root = svg.closest('.cost-pie');
+  const legend = document.getElementById('cost-pie-legend');
+  const tip = document.getElementById('cost-pie-tip');
+  const totalEl = document.getElementById('cost-pie-total');
+  const VOL = ['1 ud (prototipo)', '100 uds (serie)', '1000 uds (industrial)'];
+  const PARTS = [
+    { name: 'PCB + montaje (PCBA) + envío', v: [127.99, 45.28, 31.20] },
+    { name: 'Carcasa impresa (frontal, trasera, botones)', v: [26.10, 26.14, 4.50] },
+    { name: 'Pantalla LCD 3,4"', v: [15.50, 10.20, 8.20] },
+    { name: 'Batería LiPo 3000 mAh', v: [13.00, 6.50, 4.60] },
+    { name: 'Antena GPS activa', v: [12.59, 10.37, 6.20] },
+    { name: '2× conectores Binder + cableado interno', v: [22.50, 12.40, 8.90] },
+    { name: 'Lámina, guías LED, junta, tornillos, tapas, inserto', v: [18.00, 5.70, 2.90] },
+    { name: '4× capuchones de silicona', v: [8.00, 1.20, 0.40] },
+  ];
+  const fmt = (x) => '€' + x.toFixed(2).replace('.', ',');
+  const pct = (x) => (x * 100).toFixed(1).replace('.', ',') + ' %';
+  const NS = 'http://www.w3.org/2000/svg';
+  const R = 104;
+  let vol = 0;
+
+  const paths = PARTS.map((p, i) => {
+    const el = document.createElementNS(NS, 'path');
+    el.setAttribute('fill', `var(--series-${i + 1})`);
+    el.dataset.i = i;
+    svg.appendChild(el);
+    return el;
+  });
+  const rows = PARTS.map((p, i) => {
+    const li = document.createElement('li');
+    li.dataset.i = i;
+    li.innerHTML = `<span class="sw" style="background:var(--series-${i + 1})"></span><span class="nm"></span><span class="eur"></span><span class="pct"></span>`;
+    li.querySelector('.nm').textContent = p.name;
+    legend.appendChild(li);
+    return li;
+  });
+
+  const arc = (a0, a1) => {
+    const p = (a) => [R * Math.sin(a), -R * Math.cos(a)];
+    const [x0, y0] = p(a0), [x1, y1] = p(a1);
+    if (a1 - a0 >= 2 * Math.PI - 1e-6) return `M0,${-R}A${R},${R} 0 1 1 0,${R}A${R},${R} 0 1 1 0,${-R}Z`;
+    return `M0,0L${x0.toFixed(2)},${y0.toFixed(2)}A${R},${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}Z`;
+  };
+  let mids = [];
+  function render() {
+    const total = PARTS.reduce((s, p) => s + p.v[vol], 0);
+    totalEl.innerHTML = `${VOL[vol]} · total <strong>${fmt(total)}</strong> por unidad`;
+    let a = 0;
+    mids = [];
+    PARTS.forEach((p, i) => {
+      const da = (p.v[vol] / total) * 2 * Math.PI;
+      paths[i].setAttribute('d', arc(a, a + da));
+      mids[i] = a + da / 2;
+      a += da;
+      rows[i].querySelector('.eur').textContent = fmt(p.v[vol]);
+      rows[i].querySelector('.pct').textContent = pct(p.v[vol] / total);
+    });
+    svg.setAttribute('aria-label', 'Desglose de costes, ' + VOL[vol] + ': ' +
+      PARTS.map((p) => `${p.name} ${fmt(p.v[vol])} (${pct(p.v[vol] / total)})`).join('; '));
+  }
+  function focus(i) {
+    root.classList.toggle('has-focus', i != null);
+    paths.forEach((el, k) => el.classList.toggle('on', k === i));
+    rows.forEach((el, k) => el.classList.toggle('on', k === i));
+    if (i == null) { tip.hidden = true; return; }
+    const total = PARTS.reduce((s, p) => s + p.v[vol], 0);
+    const p = PARTS[i];
+    tip.innerHTML = `<div class="t-name"><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--series-${i + 1})"></span></div><div class="t-val"></div>`;
+    tip.querySelector('.t-name').append(p.name);
+    tip.querySelector('.t-val').textContent = `${fmt(p.v[vol])} · ${pct(p.v[vol] / total)}`;
+    const box = svg.getBoundingClientRect(), s = box.width / 220;
+    const rr = R * 0.62;
+    tip.hidden = false;
+    const x = box.width / 2 + rr * Math.sin(mids[i]) * s;
+    const half = tip.offsetWidth / 2;
+    tip.style.left = Math.max(half + 2, x) + 'px'; // que no se salga por la izquierda de la tarjeta
+    tip.style.top = (box.height / 2 - rr * Math.cos(mids[i]) * s) + 'px';
+  }
+  paths.forEach((el, i) => {
+    el.addEventListener('pointerenter', () => focus(i));
+    el.addEventListener('pointerleave', () => focus(null));
+    el.addEventListener('click', () => focus(i));
+  });
+  rows.forEach((el, i) => {
+    el.addEventListener('pointerenter', () => focus(i));
+    el.addEventListener('pointerleave', () => focus(null));
+  });
+  root.querySelectorAll('.cost-pie-tabs button').forEach((b) => {
+    b.addEventListener('click', () => {
+      vol = +b.dataset.vol;
+      root.querySelectorAll('.cost-pie-tabs button').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      focus(null);
+      render();
+    });
+  });
+  render();
+})();
+
 
 // ============================================================================
 // 1. MASTER ENGINEERING CATALOG (Real Models, LCSC Codes & CAD Coordinates)

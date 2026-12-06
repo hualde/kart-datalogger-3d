@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>LASARTE Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.6.1)</title>
-  <link rel="stylesheet" href="./styles.css?v=42" />
+  <link rel="stylesheet" href="./styles.css?v=47" />
   <script type="importmap">
     {
       "imports": {
@@ -401,6 +401,27 @@
           </div>
         </div>
 
+        <section class="cost-pie" aria-labelledby="cost-pie-title">
+          <div class="cost-pie-head">
+            <div>
+              <h3 id="cost-pie-title">Desglose de costes de la unidad central</h3>
+              <div class="cost-pie-total" id="cost-pie-total"></div>
+            </div>
+            <div class="cost-pie-tabs" role="radiogroup" aria-label="Volumen">
+              <button type="button" role="radio" data-vol="0" aria-checked="true">1 ud</button>
+              <button type="button" role="radio" data-vol="1" aria-checked="false">100 uds</button>
+              <button type="button" role="radio" data-vol="2" aria-checked="false">1000 uds</button>
+            </div>
+          </div>
+          <div class="cost-pie-body">
+            <div class="cost-pie-chart">
+              <svg id="cost-pie-svg" viewBox="-110 -110 220 220" role="img"></svg>
+              <div class="cost-pie-tip" id="cost-pie-tip" hidden></div>
+            </div>
+            <ol class="cost-pie-legend" id="cost-pie-legend"></ol>
+          </div>
+        </section>
+
         <h3 class="diff-sec-title">Desglose Completo v1.5 y Escalado (1 ud · 100 uds · 1000 uds)</h3>
         <table class="diff-table">
           <thead>
@@ -524,6 +545,6 @@
     <button class="btn cam-btn" data-cam="side">Perfil</button>
   </div>
 
-  <script type="module" src="./app.js?v=46"></script>
+  <script type="module" src="./app.js?v=47"></script>
 </body>
 </html>
