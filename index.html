@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>LASARTE Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.5.8)</title>
+  <title>LASARTE Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.6)</title>
   <link rel="stylesheet" href="./styles.css?v=42" />
   <script type="importmap">
     {
@@ -25,7 +25,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1 id="brand-title">LASARTE · KART DATA LOGGER v1.5.8 SLIM — Visor 3D</h1>
+        <h1 id="brand-title">LASARTE · KART DATA LOGGER v1.6 SLIM — Visor 3D</h1>
         <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Ojal RPM 13×5,5 + 2× Binder 4p · 145 SMD</span>
       </div>
     </div>
@@ -54,17 +54,21 @@
         <span class="vtab-name">v1.4 · RPM</span>
         <span class="vtab-meta">RPM AiM/Alfano · 2×4p</span>
       </button>
-      <button class="vtab active" id="tab-v15" data-ver="v15" role="tab">
+      <button class="vtab" id="tab-v15" data-ver="v15" role="tab">
         <span class="vtab-name">v1.5 · Final</span>
         <span class="vtab-meta">Comparador RPM + NTC carga</span>
       </button>
-      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.5">
+      <button class="vtab active" id="tab-v16" data-ver="v16" role="tab">
+        <span class="vtab-name">v1.6 · Botones IP67</span>
+        <span class="vtab-meta">Capuchones de silicona</span>
+      </button>
+      <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.6">
         <span class="vtab-name">📋 Cambios</span>
-        <span class="vtab-meta">v0→v1.5.8</span>
+        <span class="vtab-meta">v0→v1.6</span>
       </button>
       <button class="vtab vtab-price" id="btn-open-price" type="button" title="Ver desglose de precios y escalado v1.5 para 1, 100 y 1000 unidades">
         <span class="vtab-name">💶 Precios</span>
-        <span class="vtab-meta">v1.5.7 · 1 / 100 / 1k</span>
+        <span class="vtab-meta">v1.6 · 1 / 100 / 1k</span>
       </button>
     </div>
     <div class="top-badges">
@@ -106,7 +110,7 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-jlcpcb">EVOLUCIÓN DE INGENIERÍA · COST-DOWN NIVEL A + B</span>
-          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 → v1.5.5 → v1.5.6 → v1.5.7 → v1.5.8 (Final)</h2>
+          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 → v1.5.5 → v1.5.6 → v1.5.7 → v1.5.8 → v1.6</h2>
         </div>
         <button class="insp-close" id="btn-close-diff" title="Cerrar (Esc)">✕</button>
       </div>
@@ -131,7 +135,8 @@
             <tr><td>11</td><td><strong>Carcasa y paso de cables (v1.5.6)</strong></td><td class="delta-good">Carcasa en SLS 3201PA-F (€26,19 frente a €39,69). Faldones de botón 0,9 → 1,5 mm. Interferencia con <code>PS1</code> corregida (alivio en el faldón y pestaña de pulsador 16,4 mm). Tapa trasera −4,7 cm³. <strong>PCB con 2 muescas de paso de cables</strong> (der. hacia J2A/J2B; izq. para el electrodo RPM y la batería): antes los cables tenían que pasar por un hueco de 0,9 mm. DRC sin cambios.</td></tr>
             <tr><td>12</td><td><strong>USB-C estanco con tapa (v1.5.7)</strong></td><td class="delta-good">El USB-C anterior quedaba 4 mm hacia dentro y la mayoría de cables no llegaban a conectar. Nuevo conector <strong>IPX8 SHOU HAN TYPE-C 16PFS 2J-H7.45</strong> (<code>C3020050</code>) con junta de silicona contra la pared: la boca queda a ras del rebaje y el puerto es estanco. <strong>Tapa abatible de goma</strong> estilo MyChron 6 (TPU en prototipo, silicona en serie) anclada con espiga. Carga con cualquier cargador de móvil/tablet (5 V, ~580 mA). DRC sin cambios.</td></tr>
             <tr><td>13</td><td><strong>Inserto de latón M8 + visor responsive (v1.5.8)</strong></td><td class="delta-good">La rosca M8 impresa en el nylon se sustituye por un <strong>inserto de latón ruthex RX-M8x12.7</strong> (Ø10,1 × 12,7 mm) puesto en caliente en un taladro ciego Ø9,6 × 13,5 mm: no se desgasta al montar y desmontar del volante ni cede con la vibración. El jefe sube a z = 15,3 (0,7 mm bajo la PCB) y deja 1,8 mm de fondo: la tapa sigue estanca. El visor se adapta a móvil y tablet.</td></tr>
-            <tr class="row-total"><td></td><td><strong>Verificación v1.5.8</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 62 líneas / 178 SMD · carrito real v1.5.6 €264,39 + envío</strong></td></tr>
+            <tr><td>14</td><td><strong>Botones estancos con capuchón de silicona (v1.6)</strong></td><td class="delta-good">Hasta v1.5.8 los botones no tenían sellado: pulsador rígido con 0,3 mm de holgura, lámina troquelada y micros TS-1187A no estancos. Ahora cada pulsador lleva un <strong>capuchón de silicona</strong> (<code>05_Button_Boot_Silicone</code>, 22 × 22 mm) con pestaña en un rebaje de la carcasa frontal (22,4 × 0,6 mm) y labio de 0,4 mm comprimido 0,1 mm en una ranura; la lámina pisa la pestaña (hueco 15,8 → 18,6 mm). Junta fija, sin roce: al pulsar solo se deforma el cono de 0,45 mm. La tecla sobresale 0,8 mm de la lámina. Pared bajo la ranura ≥ 1,35 mm; sin interferencias con el pulsador.</td></tr>
+            <tr class="row-total"><td></td><td><strong>Verificación v1.6</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 62 líneas / 178 SMD · carrito real v1.5.6 €264,39 + envío</strong></td></tr>
           </tbody>
         </table>
         <h3 class="diff-sec-title">v1.3 → v1.4 · Entrada RPM sin contacto (AiM / Alfano) + 2× Binder 4p independientes (<code>hw-v1.4</code>)</h3>
@@ -341,6 +346,7 @@
               <li><strong>Refuerzo DFM para JLC3DP (paredes <code>≥1,0 mm</code>):</strong> labios interior y exterior del canal de junta tórica reforzados a <code>1,00 mm</code>, fondo trasero de <code>2,4 mm</code> y torres de esquina <code>Ø6,4 mm</code> (<strong>16/16 checks B-Rep = <code>0,00 mm³</code></strong>).</li>
               <li><strong>Junta tórica comercial estándar (sin pegar):</strong> el canal perimetral de <code>442,4 mm</code> admite directamente una <strong>tórica redonda estándar <code>135 × 1,5 mm</code></strong> (~€0,50/ud en silicona VMQ o NBR).</li>
               <li><strong>Anclaje volante (v1.5.8):</strong> <strong>inserto de latón M8</strong> (ruthex <code>RX-M8x12.7</code>) en taladro ciego <code>Ø9,6 × 13,5 mm</code> del jefe Ø22 con 6 nervios radiales; fondo estanco de <code>1,8 mm</code> y <code>0,7 mm</code> libre bajo <code>B.Cu</code>. Antes: rosca <code>M8×1,25</code> impresa en el PA12.</li>
+              <li><strong>Botones estancos (v1.6):</strong> capuchón de silicona sobre cada pulsador, con la pestaña pisada por la lámina y un labio comprimido en una ranura de la carcasa frontal. Junta fija, sin roce.</li>
             </ul>
           </div>
         </div>
@@ -353,7 +359,7 @@
         <button class="btn" id="btn-diff-go-v12">Ver v1.2 (Auditada) en 3D</button>
         <button class="btn" id="btn-diff-go-v13">Ver v1.3 (FPC) en 3D</button>
         <button class="btn" id="btn-diff-go-v14">Ver v1.4 (RPM) en 3D</button>
-        <button class="btn primary" id="btn-diff-go-v15">Ver v1.5 (Final) en 3D</button>
+        <button class="btn primary" id="btn-diff-go-v15">Ver v1.6 en 3D</button>
         <button class="btn" id="btn-diff-done">Cerrar</button>
       </div>
     </div>
@@ -365,7 +371,7 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-3d">KART DATA LOGGER v1.5 · ESCALADO COMERCIAL 1 / 100 / 1000 UDS</span>
-          <h2 id="price-modal-title">Precios y Escalado por Volumen — Revisión v1.5.8</h2>
+          <h2 id="price-modal-title">Precios y Escalado por Volumen — Revisión v1.6</h2>
         </div>
         <button class="insp-close" id="btn-close-price" title="Cerrar (Esc)">✕</button>
       </div>
@@ -373,18 +379,18 @@
       <div class="modal-body">
         <div class="kpi-strip">
           <div class="kpi-box">
-            <div class="kpi-label">1 ud (Prototipo v1.5)</div>
-            <div class="kpi-val">€235,68</div>
+            <div class="kpi-label">1 ud (Prototipo v1.6)</div>
+            <div class="kpi-val">€243,68</div>
             <div class="kpi-sub">Unidad central (carrito real v1.5.7 JLCPCB + JLC3DP 3201PA-F)</div>
           </div>
           <div class="kpi-box blue">
             <div class="kpi-label">100 uds (Serie Piloto)</div>
-            <div class="kpi-val">€116,59</div>
+            <div class="kpi-val">€117,79</div>
             <div class="kpi-sub">Unidad central v1.5.6 (carcasa 3201PA-F ~€26,14/ud)</div>
           </div>
           <div class="kpi-box green">
             <div class="kpi-label">1000 uds (Serie Industrial)</div>
-            <div class="kpi-val">~€66,50</div>
+            <div class="kpi-val">~€66,90</div>
             <div class="kpi-sub">Con molde de inyección plástico (~€4,50/ud)</div>
           </div>
           <div class="kpi-box warn">
@@ -455,11 +461,18 @@
               <td>€2,90</td>
               <td>Lexan <code>3M 468MP</code> + 7 guías luz + tórica VMQ + 4× Ø2,9×10 + M8 + tapa USB-C (TPU ~€2 → silicona ~€0,80 → LSR ~€0,20) + 2× tapón genérico de rosca M9 con junta y cordón (~€1,00 → €0,40 → €0,30/ud; Binder <code>08-0352-000-001</code> solo si fallan las muestras) + inserto latón M8 ruthex (€0,50 → €0,35 → €0,25)</td>
             </tr>
+            <tr>
+              <td>4× Capuchones de silicona para los botones (v1.6, <code>05_Button_Boot_Silicone</code>)</td>
+              <td>€8,00</td>
+              <td>€1,20</td>
+              <td>€0,40</td>
+              <td>Silicona 40–50 Shore A, estimado: colada en molde impreso ~€2,00/ud (prototipo) → ~€0,30/ud (100) → LSR inyectada ~€0,10/ud (1000)</td>
+            </tr>
             <tr class="row-total">
-              <td><strong>TOTAL UNIDAD CENTRAL v1.5 (Lista para usar)</strong></td>
-              <td class="delta-good"><strong>€235,68</strong></td>
-              <td class="delta-good"><strong>€116,59</strong></td>
-              <td class="delta-good"><strong>€66,50</strong></td>
+              <td><strong>TOTAL UNIDAD CENTRAL v1.6 (Lista para usar)</strong></td>
+              <td class="delta-good"><strong>€243,68</strong></td>
+              <td class="delta-good"><strong>€117,79</strong></td>
+              <td class="delta-good"><strong>€66,90</strong></td>
               <td><strong>100 uds con presupuesto real JLC3DP · 1000 uds con molde inyección</strong></td>
             </tr>
             <tr>
@@ -471,9 +484,9 @@
             </tr>
             <tr class="row-total">
               <td><strong>TOTAL KIT COMPLETO CON SENSORES</strong></td>
-              <td><strong>€310,68</strong></td>
-              <td><strong>€158,59</strong></td>
-              <td><strong>€95,50</strong></td>
+              <td><strong>€318,68</strong></td>
+              <td><strong>€159,79</strong></td>
+              <td><strong>€95,90</strong></td>
               <td>Sin divisor caro V02557110 · Comparable a MyChron5S / Alfano 6</td>
             </tr>
           </tbody>
@@ -510,6 +523,6 @@
     <button class="btn cam-btn" data-cam="side">Perfil</button>
   </div>
 
-  <script type="module" src="./app.js?v=44"></script>
+  <script type="module" src="./app.js?v=45"></script>
 </body>
 </html>

@@ -14,9 +14,12 @@ const ACTIVE_VER = (_vParam === '0' || _vParam === 'v0') ? 'v0'
   : (_vParam === '12' || _vParam === 'v12' || _vParam === '1.2') ? 'v12'
   : (_vParam === '13' || _vParam === 'v13' || _vParam === '1.3') ? 'v13'
   : (_vParam === '14' || _vParam === 'v14' || _vParam === '1.4') ? 'v14'
-  : 'v15'; // por defecto: última revisión hardware v1.5
-const VER_PARAM = { v0: '0', v1: '1', v11: '11', v12: '12', v13: '13', v14: '14', v15: '15' };
-const IS_V1X = ACTIVE_VER === 'v11' || ACTIVE_VER === 'v12' || ACTIVE_VER === 'v13' || ACTIVE_VER === 'v14' || ACTIVE_VER === 'v15';
+  : (_vParam === '15' || _vParam === 'v15' || _vParam === '1.5') ? 'v15'
+  : 'v16'; // por defecto: última revisión hardware v1.6
+const VER_PARAM = { v0: '0', v1: '1', v11: '11', v12: '12', v13: '13', v14: '14', v15: '15', v16: '16' };
+const IS_V16 = ACTIVE_VER === 'v16';
+const IS_V15P = ACTIVE_VER === 'v15' || IS_V16; // v1.6 = v1.5.8 + capuchones de silicona en los botones
+const IS_V1X = ACTIVE_VER === 'v11' || ACTIVE_VER === 'v12' || ACTIVE_VER === 'v13' || ACTIVE_VER === 'v14' || IS_V15P;
 
 const VER_CFG = ACTIVE_VER === 'v0' ? {
   ver: 'v0',
@@ -54,7 +57,7 @@ const VER_CFG = ACTIVE_VER === 'v0' ? {
   icList: ['U1', 'U2', 'U5', 'U6', 'PS1', 'U8', 'U10', 'U7', 'J4', 'J6'],
 };
 // v1.1/v1.2 = misma mecánica Slim que v1.0; v1.3 = frontal ranura FPC; v1.4 = trasera ojal RPM + 2× Binder 4p
-if (ACTIVE_VER === 'v15') {
+if (IS_V15P) {
   Object.assign(VER_CFG, {
     ver: 'v15',
     assetBase: './assets/v15',
@@ -67,6 +70,13 @@ if (ACTIVE_VER === 'v15') {
     brandTitle: 'LASARTE · KART DATA LOGGER v1.5.8 SLIM — Visor 3D',
     brandSub: '143,2 × 91,2 × 29,5 mm · ≈104 g nylon PA12 (3201PA-F) · USB-C estanco IPX8 con tapa abatible · inserto latón M8 · faldones de botón 1,5 mm · tapa trasera aligerada',
     drcBadge: '✓ 0 Errores DRC + Paridad Esq. · 178 SMD Top (62 lín.)',
+  });
+  if (IS_V16) Object.assign(VER_CFG, {
+    ver: 'v16',
+    frontMesh: './assets/v16/front_housing.stl?v=45',
+    bootMesh: './assets/v16/button_boot.stl?v=45',
+    brandTitle: 'LASARTE · KART DATA LOGGER v1.6 SLIM — Visor 3D',
+    brandSub: '143,2 × 91,2 × 29,5 mm (+0,8 en las teclas) · nylon PA12 (3201PA-F) · botones estancos con capuchón de silicona · USB-C IPX8 con tapa · inserto latón M8',
   });
 } else if (ACTIVE_VER === 'v14') {
   Object.assign(VER_CFG, {
@@ -293,12 +303,14 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
       ['Adhesivo estanco', '3M 468MP / 467MP perimetral IP67'],
       ['Guías de luz LED', '7× varilla PMMA transparente (5× Ø4 mm + 2× Ø5 mm)'],
       ['Función', 'Protege LCD y cierra los 7 taladros LED'],
-      ['Serigrafía v1.5.5', 'Logo LASARTE píxel lima · damero lima 3×3 · reborde lima 0,6 mm en los 4 botones (hueco 15,8 mm r3,0)'],
+      IS_V16
+        ? ['Serigrafía v1.6', 'Logo LASARTE píxel lima · damero lima 3×3 · reborde lima 0,6 mm en los 4 botones (hueco 18,6 mm r3,6; la lámina pisa la pestaña de los capuchones) · textos a 12,0 mm bajo cada botón']
+        : ['Serigrafía v1.5.5', 'Logo LASARTE píxel lima · damero lima 3×3 · reborde lima 0,6 mm en los 4 botones (hueco 15,8 mm r3,0)'],
     ],
   },
   front_housing: {
     name: 'Carcasa Frontal Slim PA12 (SLS 3201PA-F)',
-    sub: '143,2 × 91,2 × 13,5 mm · 40,2 cm³ · €9,15',
+    sub: IS_V16 ? '143,2 × 91,2 × 13,5 mm · 39,4 cm³ · alojamiento de capuchones' : '143,2 × 91,2 × 13,5 mm · 40,2 cm³ · €9,15',
     swatch: '#3a4252',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
@@ -307,7 +319,8 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     specs: [
       ['Archivo STL/STEP', '01_Front_Housing_MJF_PA12.stl'],
       ['Material / Precio real', 'SLS 3201PA-F Nylon Negro · €9,15 (1 ud, JLC3DP 2026-12-05) · antes MJF PA12-HP €13,84'],
-      ['Volumen', '40,2 cm³ (faldones de los 4 botones 0,9 → 1,5 mm; alivio sobre PS1)'],
+      ['Volumen', IS_V16 ? '39,4 cm³ (v1.6: alojamiento de los capuchones; faldones 1,5 mm; alivio sobre PS1)' : '40,2 cm³ (faldones de los 4 botones 0,9 → 1,5 mm; alivio sobre PS1)'],
+      ...(IS_V16 ? [['Botones v1.6', 'Alrededor de cada hueco: rebaje 22,4 mm r4,2 × 0,6 mm para la pestaña del capuchón + ranura 0,6 × 0,3 mm para su labio (pared bajo la ranura ≥ 1,35 mm)']] : []),
       ['Ventana LCD', '79,0 × 53,0 mm (elevada Z = 21,4..25,8 mm)'],
       ['USB-C v1.5.7', 'Rebaje 18 × 6,8 mm para la tapa · boca a ras (Y = -43,95) · junta del conector comprimida 0,1 mm en hueco 9,84 × 4,06 · taladro ciego Ø2 para la espiga'],
       ['Sellado', 'Lengüeta compresión tórica estándar 135×1,5 mm'],
@@ -327,6 +340,23 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
       ['Material', 'TPU 95A impreso (prototipos) · silicona/elastómero colado 60 Shore A (serie)'],
       ['Conector', 'SHOU HAN TYPE-C 16PFS 2J-H7.45 IPX8 (LCSC C3020050), junta de silicona contra la pared'],
       ['Carga', 'Cualquier cargador USB 5 V ≥ 1 A (móvil, tablet, portátil) · ~580 mA · ~6 h carga completa'],
+    ],
+  },
+  button_boots: {
+    name: '4× Capuchones de silicona (botones estancos)',
+    sub: 'Silicona 40–50 Shore A · 22 × 22 mm · v1.6',
+    swatch: '#3b3f46',
+    tag: 'Silicona',
+    tagClass: 'tag-3d',
+    explodeZ: 58,
+    desc: 'Capuchón de silicona sobre cada pulsador. La pestaña va en un rebaje de la carcasa frontal y la lámina de policarbonato la pisa; un labio de 0,4 mm bajo la pestaña entra en una ranura y queda comprimido 0,1 mm. La junta es fija: al pulsar solo se deforma el cono de 0,45 mm, sin nada que roce. El pulsador PA12 sigue igual por debajo.',
+    specs: [
+      ['Archivo STL/STEP', '05_Button_Boot_Silicone.stl / .step (×4)'],
+      ['Medidas', 'Pestaña 22,0 × 22,0 × 0,6 mm r4,0 · tecla 14,4 × 14,4 × 1,0 mm · cono 0,45 mm · 0,39 cm³'],
+      ['Sellado', 'Labio 0,4 × 0,4 mm en ranura de 0,3 mm (compresión 0,1 mm, 25 %) bajo la lámina'],
+      ['Tecla', 'Sobresale 0,8 mm de la lámina (se encuentra con guantes) · 0,1 mm de holgura sobre el pulsador'],
+      ['Material', 'Silicona 40–50 Shore A: colada en molde impreso (prototipo) · LSR inyectada (serie)'],
+      ['Coste estimado', '~€2,00/ud prototipo · ~€0,30 a 100 uds · ~€0,10 a 1000 uds'],
     ],
   },
   insert_m8: {
@@ -392,7 +422,7 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
       ['IMU 6 ejes', 'Bosch BMI270 (C2836813) · 3,3 V digital'],
       ['Energía Basic', 'TP4056 + Power-Path (SS34/AO3401A) + SY8089AAC'],
       ['Aislamiento EGT', 'PS1 B0303XT + U6 CA-IS3741HB + MAX31856'],
-      ['Conectores Top', (ACTIVE_VER === 'v15' ? 'USB-C IPX8 C3020050' : 'USB-C C165948') + ' · FPC 25p · 4× JST (fuera LCD)'],
+      ['Conectores Top', (IS_V15P ? 'USB-C IPX8 C3020050' : 'USB-C C165948') + ' · FPC 25p · 4× JST (fuera LCD)'],
     ],
   },
   oring: {
@@ -456,18 +486,18 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     ],
   },
   rear_cover: {
-    name: ACTIVE_VER === 'v15' ? 'Tapa Trasera Slim PA12 + inserto M8' : 'Tapa Trasera Slim PA12 + Rosca M8',
-    sub: ACTIVE_VER === 'v15' ? '143,2 × 91,2 × 16,0 mm · 59,3 cm³ · €13,54' : '143,2 × 91,2 × 16,0 mm · 59,5 cm³ · €13,54',
+    name: IS_V15P ? 'Tapa Trasera Slim PA12 + inserto M8' : 'Tapa Trasera Slim PA12 + Rosca M8',
+    sub: IS_V15P ? '143,2 × 91,2 × 16,0 mm · 59,3 cm³ · €13,54' : '143,2 × 91,2 × 16,0 mm · 59,5 cm³ · €13,54',
     swatch: '#2c3340',
     tag: 'JLC3DP · PA12',
     tagClass: 'tag-3d',
     explodeZ: -64,
-    desc: 'Tapa trasera Slim v1.0 100 % Nylon PA12 (-26 % masa frente a v0.0 gracias a B.Cu plana, con paredes DFM ≥1,0 mm y fondo 2,4 mm). Conserva el jefe monolítico Ø22 mm con 6 nervios radiales y ' + (ACTIVE_VER === 'v15' ? 'taladro ciego Ø9,6 mm para el inserto de latón M8 (v1.5.8).' : 'rosca helicoidal ciega ISO M8×1,25.'),
+    desc: 'Tapa trasera Slim v1.0 100 % Nylon PA12 (-26 % masa frente a v0.0 gracias a B.Cu plana, con paredes DFM ≥1,0 mm y fondo 2,4 mm). Conserva el jefe monolítico Ø22 mm con 6 nervios radiales y ' + (IS_V15P ? 'taladro ciego Ø9,6 mm para el inserto de latón M8 (v1.5.8).' : 'rosca helicoidal ciega ISO M8×1,25.'),
     specs: [
       ['Archivo STL/STEP', '02_Rear_Cover_MJF_PA12.stl'],
       ['Volumen / Precio real', '59,5 cm³ (−4,7 cm³: pared perimetral 3,6 → 2,4 mm bajo la tórica) · €13,54 en SLS 3201PA-F (1 ud, JLC3DP 2026-12-05) · antes MJF PA12-HP €22,34'],
-      ['Anclaje volante', ACTIVE_VER === 'v15' ? 'Inserto latón M8 ruthex RX-M8x12.7 en taladro ciego Ø9,6 × 13,5 mm (fondo 1,8 mm, estanco)' : 'Rosca helicoidal ciega ISO M8×1,25 × 11,5 mm'],
-      ['Refuerzo estructural', ACTIVE_VER === 'v15' ? 'Base 4,4 mm + jefe Ø22 mm (sube a z = 15,3, 0,7 mm bajo B.Cu) + 6 nervios radiales' : 'Base 4,4 mm + jefe Ø22 mm + 6 nervios radiales'],
+      ['Anclaje volante', IS_V15P ? 'Inserto latón M8 ruthex RX-M8x12.7 en taladro ciego Ø9,6 × 13,5 mm (fondo 1,8 mm, estanco)' : 'Rosca helicoidal ciega ISO M8×1,25 × 11,5 mm'],
+      ['Refuerzo estructural', IS_V15P ? 'Base 4,4 mm + jefe Ø22 mm (sube a z = 15,3, 0,7 mm bajo B.Cu) + 6 nervios radiales' : 'Base 4,4 mm + jefe Ø22 mm + 6 nervios radiales'],
       ['Cunas integradas', 'LiPo 70,0×38,5 mm + GPS 25,8×25,8 mm'],
       ['Cierre', '4× tornillos plástico Ø2,9×10 mm en H1,H2,H3,H6'],
     ],
@@ -521,7 +551,7 @@ const IC_DETAILS = {
   U10: ACTIVE_VER === 'v0' ? ['TI TPS63020DSJR', 'C15483', 'Convertidor Buck-Boost 3,3 V / 3 A (solo en v0.0).'] : ['Silergy SY8089AAC', 'C78988', 'Convertidor Buck 3,3 V / 2 A JLCPCB Basic (eficiencia ~94 %, $0 fee).'],
   U12: ['Winbond W25Q256JVEIQ', 'C179173', 'Flash NOR QSPI 32 MB externa (solo en v0.0; en v1.0 se usa la Flash interna 16 MB del ESP32-S3).'],
   PS1: ['Mornsun B0303XT-1WR3', 'C22388256', 'Convertidor DC-DC aislado 3,3 V → 3,3 V (1500 VDC) para alimentar la isla galvánica del sensor EGT.'],
-  J4:  [ACTIVE_VER === 'v15' ? 'SHOU HAN TYPE-C 16PFS 2J-H7.45 IPX8' : 'HRO TYPE-C-31-M-12', ACTIVE_VER === 'v15' ? 'C3020050' : 'C165948', ACTIVE_VER === 'v15' ? 'USB-C 16 pines estanco IPX8 con junta frontal de silicona; boca a ras de la carcasa (carga 5 V + USB-Serial/JTAG).' : 'Conector USB-C 16 pines reversible (carga 5 V + programación/debug nativo USB-Serial/JTAG).'],
+  J4:  [IS_V15P ? 'SHOU HAN TYPE-C 16PFS 2J-H7.45 IPX8' : 'HRO TYPE-C-31-M-12', IS_V15P ? 'C3020050' : 'C165948', IS_V15P ? 'USB-C 16 pines estanco IPX8 con junta frontal de silicona; boca a ras de la carcasa (carga 5 V + USB-Serial/JTAG).' : 'Conector USB-C 16 pines reversible (carga 5 V + programación/debug nativo USB-Serial/JTAG).'],
   J6:  ['Jushuo AFD01-S25FCC-00', 'C18198547', 'Conector FPC ZIF 25 pines paso 0,5 mm para la LCD con 36 mm libres delante de la boca.'],
   J5:  ['JST S2B-PH-SM4-TB', 'C295747', 'Conector de batería LiPo 2 pines paso 2,0 mm estándar (Pin 1 abajo: VBAT+, Pin 2 arriba: BAT_N−).'],
   TP_DBG: ['Header Debug 6P (DNP)', 'DNP', '6 taladros 2,54 mm despejados sobre LED2 (3V3, TX0, RX0, GND, EN, GPIO0/BOOT) como consola serie de respaldo.'],
@@ -654,7 +684,7 @@ function makePcbShapeNotched() {
   s.lineTo(-67, -37); s.quadraticCurveTo(-67, -41, -63, -41);
   return s;
 }
-const pcbOutline = () => (ACTIVE_VER === 'v15' ? makePcbShapeNotched() : makeRoundedRectShape(134.0, 82.0, 4.0));
+const pcbOutline = () => (IS_V15P ? makePcbShapeNotched() : makeRoundedRectShape(134.0, 82.0, 4.0));
 
 // Helper: live kart telemetry LCD canvas texture
 function createLcdCanvasTexture() {
@@ -780,7 +810,7 @@ function buildFrontLens() {
   // (pulsador 14,8 mm r2,5 · hueco carcasa 15,4 mm r2,8 · hueco lámina 15,8 mm r3,0 · exterior 17,0 mm r3,6)
   if (ACTIVE_VER !== 'v0') {
     ctx.fillStyle = '#BEF20A';
-    for (const [bx, by] of VER_CFG.btnCoords) { rrect(bx, by, 17.0, 3.6); ctx.fill(); }
+    for (const [bx, by] of VER_CFG.btnCoords) { if (IS_V16) rrect(bx, by, 19.8, 4.2); else rrect(bx, by, 17.0, 3.6); ctx.fill(); }
   }
 
   // Clear transparent 7 LED circles
@@ -797,7 +827,7 @@ function buildFrontLens() {
   // Cutouts for 4 buttons
   for (const [bx, by] of VER_CFG.btnCoords) {
     if (ACTIVE_VER === 'v0') ctx.fillRect(px(bx - 7.9), py(by + 7.9), 158, 158);
-    else { rrect(bx, by, 15.8, 3.0); ctx.fill(); } // hueco con el perfil del botón
+    else { if (IS_V16) rrect(bx, by, 18.6, 3.6); else rrect(bx, by, 15.8, 3.0); ctx.fill(); } // hueco con el perfil del botón (v1.6: deja salir el capuchón)
   }
   ctx.restore();
 
@@ -810,14 +840,14 @@ function buildFrontLens() {
   VER_CFG.btnCoords.forEach(([bx, by], i) => {
     const lab = btnLabels[i];
     if (lab === '▲' || lab === '▼') {
-      const cx = px(bx), cy = py(by - 9.85), hw = 9.5, hh = 8; // centro a la altura de las mayúsculas de OK/ON
+      const cx = px(bx), cy = py(by - (IS_V16 ? 11.25 : 9.85)), hw = 9.5, hh = 8; // centro a la altura de las mayúsculas de OK/ON
       ctx.beginPath();
       if (lab === '▲') { ctx.moveTo(cx, cy - hh); ctx.lineTo(cx + hw, cy + hh); ctx.lineTo(cx - hw, cy + hh); }
       else { ctx.moveTo(cx - hw, cy - hh); ctx.lineTo(cx + hw, cy - hh); ctx.lineTo(cx, cy + hh); }
       ctx.closePath();
       ctx.fill();
     } else {
-      ctx.fillText(lab, px(bx), py(by - 10.6));
+      ctx.fillText(lab, px(bx), py(by - (IS_V16 ? 12.0 : 10.6)));
     }
   });
   ctx.font = 'bold 16px sans-serif';
@@ -1052,7 +1082,7 @@ function buildPcbAssembly(topTex, botTex, components) {
       body.position.z = dir * 3.6;
       cg.add(body);
     } else if (ref === 'J4') {
-      if (ACTIVE_VER === 'v15') {
+      if (IS_V15P) {
         // SHOU HAN TYPE-C 16PFS 2J-H7.45 IPX8: steel body + black silicone ring, mouth 2.95 mm past the board edge
         const shell = new THREE.Mesh(new THREE.BoxGeometry(9.64, 7.45, 3.86), matSteel);
         shell.position.z = dir * 1.93;
@@ -1192,7 +1222,7 @@ function buildBattery() {
     new THREE.BoxGeometry(3.2, 35.6, 10.1),
     new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.15, transparent: true, opacity: 0.9 })
   );
-  const batLeft = ACTIVE_VER === 'v15'; // v1.5.6: salida de cables a la izquierda (J5 en -48,5 / -2,5)
+  const batLeft = IS_V15P; // v1.5.6: salida de cables a la izquierda (J5 en -48,5 / -2,5)
   kapton.position.set(batLeft ? bx - 33.0 : bx + 33.0, by, bz + 5.0);
   g.add(kapton);
 
@@ -1529,7 +1559,7 @@ const loadTex = (url) => new Promise((res, rej) => texLoader.load(url, res, unde
 async function initAssembly() {
   const status = document.getElementById('loader-status');
   try {
-    status.textContent = `Cargando mallas STL OpenCASCADE (${ACTIVE_VER === 'v15' ? 'V1.5' : ACTIVE_VER === 'v14' ? 'V1.4' : ACTIVE_VER === 'v13' ? 'V1.3' : ACTIVE_VER === 'v12' ? 'V1.2' : ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
+    status.textContent = `Cargando mallas STL OpenCASCADE (${IS_V16 ? 'V1.6' : ACTIVE_VER === 'v15' ? 'V1.5' : ACTIVE_VER === 'v14' ? 'V1.4' : ACTIVE_VER === 'v13' ? 'V1.3' : ACTIVE_VER === 'v12' ? 'V1.2' : ACTIVE_VER === 'v11' ? 'V1.1' : ACTIVE_VER.toUpperCase()} MJF PA12)…`;
     const base = VER_CFG.assetBase;
     const meshBase = VER_CFG.meshBase || base;
     const [frontGeo, rearGeo, btnGeo, topTex, botTex, compsResp] = await Promise.all([
@@ -1582,6 +1612,20 @@ async function initAssembly() {
     }
     tagPickable(btnsGroup, 'buttons');
 
+    // 2b. v1.6: 4× capuchones de silicona sobre los pulsadores (junta estática bajo la lámina)
+    if (VER_CFG.bootMesh && PART_CATALOG.button_boots) {
+      const bootGeo = await loadSTL(VER_CFG.bootMesh);
+      bootGeo.computeVertexNormals();
+      const bootMat = new THREE.MeshStandardMaterial({ color: 0x2b2f35, roughness: 0.9, metalness: 0.0 });
+      const bootsGroup = registerGroup('button_boots');
+      for (const [bx, by] of btnCoords) {
+        const m = new THREE.Mesh(bootGeo, bootMat);
+        m.position.set(bx, by, 0);
+        bootsGroup.add(m);
+      }
+      tagPickable(bootsGroup, 'button_boots');
+    }
+
     // 3. LCD + FPC
     buildLcdAssembly();
 
@@ -1598,7 +1642,7 @@ async function initAssembly() {
     buildGpsPatch();
 
     // 8. 2x Binder 712 + JST GH harnesses
-    if (ACTIVE_VER === 'v14' || ACTIVE_VER === 'v15') buildBinders712(); else buildBinders();
+    if (ACTIVE_VER === 'v14' || IS_V15P) buildBinders712(); else buildBinders();
 
     // 9. Rear Cover (real PA12 MJF mesh with integral helical M8x1.25 blind thread!)
     const rearMat = new THREE.MeshStandardMaterial({
@@ -1723,7 +1767,7 @@ function setCameraPreset(mode, instant = false) {
 function buildSidebar() {
   const list = document.getElementById('part-list');
   list.innerHTML = '';
-  const order = ['front_lens', 'buttons', 'front_housing', 'usb_flap', 'lcd', 'pcb', 'oring', 'battery', 'gps_patch', 'binders', 'rear_cover', 'insert_m8'];
+  const order = ['front_lens', 'button_boots', 'buttons', 'front_housing', 'usb_flap', 'lcd', 'pcb', 'oring', 'battery', 'gps_patch', 'binders', 'rear_cover', 'insert_m8'];
 
   for (const id of order) {
     const info = PART_CATALOG[id];
