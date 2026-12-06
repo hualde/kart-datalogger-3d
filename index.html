@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>LASARTE Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.6)</title>
+  <title>LASARTE Kart Data Logger — Visor 3D Interactivo (v0.0 → v1.6.1)</title>
   <link rel="stylesheet" href="./styles.css?v=42" />
   <script type="importmap">
     {
@@ -25,7 +25,7 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1 id="brand-title">LASARTE · KART DATA LOGGER v1.6 SLIM — Visor 3D</h1>
+        <h1 id="brand-title">LASARTE · KART DATA LOGGER v1.6.1 SLIM — Visor 3D</h1>
         <span id="brand-sub">143,2 × 91,2 × 29,5 mm · 109,1 g PA12 · Ojal RPM 13×5,5 + 2× Binder 4p · 145 SMD</span>
       </div>
     </div>
@@ -60,11 +60,11 @@
       </button>
       <button class="vtab active" id="tab-v16" data-ver="v16" role="tab">
         <span class="vtab-name">v1.6 · Botones IP67</span>
-        <span class="vtab-meta">Capuchones de silicona</span>
+        <span class="vtab-meta">Capuchones + pinout AiM</span>
       </button>
       <button class="vtab vtab-diff" id="btn-open-diff" type="button" title="Ver desglose completo de los cambios v0.0 → v1.6">
         <span class="vtab-name">📋 Cambios</span>
-        <span class="vtab-meta">v0→v1.6</span>
+        <span class="vtab-meta">v0→v1.6.1</span>
       </button>
       <button class="vtab vtab-price" id="btn-open-price" type="button" title="Ver desglose de precios y escalado v1.5 para 1, 100 y 1000 unidades">
         <span class="vtab-name">💶 Precios</span>
@@ -110,7 +110,7 @@
       <div class="modal-head">
         <div>
           <span class="insp-tag tag-jlcpcb">EVOLUCIÓN DE INGENIERÍA · COST-DOWN NIVEL A + B</span>
-          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 → v1.5.5 → v1.5.6 → v1.5.7 → v1.5.8 → v1.6</h2>
+          <h2 id="diff-modal-title">Evolución completa: v0.0 → v1.0 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 → v1.5.5 → v1.5.6 → v1.5.7 → v1.5.8 → v1.6 → v1.6.1</h2>
         </div>
         <button class="insp-close" id="btn-close-diff" title="Cerrar (Esc)">✕</button>
       </div>
@@ -136,7 +136,8 @@
             <tr><td>12</td><td><strong>USB-C estanco con tapa (v1.5.7)</strong></td><td class="delta-good">El USB-C anterior quedaba 4 mm hacia dentro y la mayoría de cables no llegaban a conectar. Nuevo conector <strong>IPX8 SHOU HAN TYPE-C 16PFS 2J-H7.45</strong> (<code>C3020050</code>) con junta de silicona contra la pared: la boca queda a ras del rebaje y el puerto es estanco. <strong>Tapa abatible de goma</strong> estilo MyChron 6 (TPU en prototipo, silicona en serie) anclada con espiga. Carga con cualquier cargador de móvil/tablet (5 V, ~580 mA). DRC sin cambios.</td></tr>
             <tr><td>13</td><td><strong>Inserto de latón M8 + visor responsive (v1.5.8)</strong></td><td class="delta-good">La rosca M8 impresa en el nylon se sustituye por un <strong>inserto de latón ruthex RX-M8x12.7</strong> (Ø10,1 × 12,7 mm) puesto en caliente en un taladro ciego Ø9,6 × 13,5 mm: no se desgasta al montar y desmontar del volante ni cede con la vibración. El jefe sube a z = 15,3 (0,7 mm bajo la PCB) y deja 1,8 mm de fondo: la tapa sigue estanca. El visor se adapta a móvil y tablet.</td></tr>
             <tr><td>14</td><td><strong>Botones estancos con capuchón de silicona (v1.6)</strong></td><td class="delta-good">Hasta v1.5.8 los botones no tenían sellado: pulsador rígido con 0,3 mm de holgura, lámina troquelada y micros TS-1187A no estancos. Ahora cada pulsador lleva un <strong>capuchón de silicona</strong> (<code>05_Button_Boot_Silicone</code>, 22 × 22 mm) con pestaña en un rebaje de la carcasa frontal (22,4 × 0,6 mm) y labio de 0,4 mm comprimido 0,1 mm en una ranura; la lámina pisa la pestaña (hueco 15,8 → 18,6 mm). Junta fija, sin roce: al pulsar solo se deforma el cono de 0,45 mm. La tecla sobresale 0,8 mm de la lámina. Pared bajo la ranura ≥ 1,35 mm; sin interferencias con el pulsador.</td></tr>
-            <tr class="row-total"><td></td><td><strong>Verificación v1.6</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 62 líneas / 178 SMD · carrito real v1.5.6 €264,39 + envío</strong></td></tr>
+            <tr><td>15</td><td><strong>Puertos de temperatura compatibles con AiM (v1.6.1)</strong></td><td class="delta-good">Los dos Binder 712 pasan de 4 a <strong>3 polos</strong> (<code>09-0408-00-03</code>, mismo cuerpo y hueco) con el pinout del conector TEMP del <strong>MyChron 5</strong>: pin 1 termopar, pin 2 masa, pin 3 termorresistencia. Los termopares AiM terminados en Binder 712 enchufan directamente al EGT y la sonda de agua AiM entra al H2O con su latiguillo <code>V02PCB15BTR</code>. Solo cambia el latiguillo interno (H2O: pin 3 → <code>J2B.1</code>); la PCB no cambia. Alfano usa conectores propios: hay que recablear. Pendiente: medir la curva de la sonda de agua AiM (no está publicada).</td></tr>
+            <tr class="row-total"><td></td><td><strong>Verificación v1.6.1</strong></td><td><strong>0 errores DRC · 0 sin conectar · paridad esq. · 62 líneas / 178 SMD · carrito real v1.5.6 €264,39 + envío</strong></td></tr>
           </tbody>
         </table>
         <h3 class="diff-sec-title">v1.3 → v1.4 · Entrada RPM sin contacto (AiM / Alfano) + 2× Binder 4p independientes (<code>hw-v1.4</code>)</h3>
@@ -448,7 +449,7 @@
               <td>DigiKey real (<code>AP.25F.07.0078A</code>, 78 mm, GPS L1 + Galileo E1)</td>
             </tr>
             <tr>
-              <td>2× Binder 4p panel (<code>09-0412-00-04</code>) + JST GH + electrodo RPM</td>
+              <td>2× Binder 712 3p panel (<code>09-0408-00-03</code>, pinout MyChron 5) + JST GH + electrodo RPM</td>
               <td>€22,50</td>
               <td>€12,40</td>
               <td>€8,90</td>
@@ -476,7 +477,7 @@
               <td><strong>100 uds con presupuesto real JLC3DP · 1000 uds con molde inyección</strong></td>
             </tr>
             <tr>
-              <td>+ 2× Latiguillos ext. Binder 4p (<code>79-1409-12-04</code>) + 3 sensores</td>
+              <td>+ 3 sensores AiM con conector de MyChron 5 (termopar K 712 3p + agua con latiguillo <code>V02PCB15BTR</code> + cable RPM)</td>
               <td>+€75,00</td>
               <td>+€42,00</td>
               <td>+€29,00</td>
@@ -523,6 +524,6 @@
     <button class="btn cam-btn" data-cam="side">Perfil</button>
   </div>
 
-  <script type="module" src="./app.js?v=45"></script>
+  <script type="module" src="./app.js?v=46"></script>
 </body>
 </html>

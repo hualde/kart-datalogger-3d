@@ -75,8 +75,8 @@ if (IS_V15P) {
     ver: 'v16',
     frontMesh: './assets/v16/front_housing.stl?v=45',
     bootMesh: './assets/v16/button_boot.stl?v=45',
-    brandTitle: 'LASARTE · KART DATA LOGGER v1.6 SLIM — Visor 3D',
-    brandSub: '143,2 × 91,2 × 29,5 mm (+0,8 en las teclas) · nylon PA12 (3201PA-F) · botones estancos con capuchón de silicona · USB-C IPX8 con tapa · inserto latón M8',
+    brandTitle: 'LASARTE · KART DATA LOGGER v1.6.1 SLIM — Visor 3D',
+    brandSub: '143,2 × 91,2 × 29,5 mm (+0,8 en las teclas) · botones estancos · puertos de temperatura con pinout AiM MyChron 5 · USB-C IPX8 con tapa · inserto latón M8',
   });
 } else if (ACTIVE_VER === 'v14') {
   Object.assign(VER_CFG, {
@@ -471,17 +471,24 @@ const PART_CATALOG = ACTIVE_VER === 'v0' ? {
     ],
   },
   binders: {
-    name: '2× Conectores IP67 Binder 712 4p + latiguillos',
+    name: IS_V16 ? '2× Conectores IP67 Binder 712 3p (pinout MyChron 5)' : '2× Conectores IP67 Binder 712 4p + latiguillos',
     sub: 'Agua (izq.) · EGT escape (der.)',
     swatch: '#9ca3af',
     tag: 'EXTERNO · Mouser / DigiKey',
     tagClass: 'tag-ext',
     explodeZ: -48,
-    desc: 'Dos bases hembra subminiatura Binder serie 712 (M9×0,5, IP67) en la tapa trasera: tuerca hexagonal de panel por fuera, brida con junta tórica y copas de soldadura por dentro. El de agua se muestra con su latiguillo enchufado; el de escape destapado, con los 4 contactos dorados y la chaveta de codificación. Cableado interno a los JST GH J2B/J2A de la PCB. Incluye el electrodo de cobre del RPM sin contacto, pegado por dentro de la tapa detrás del ojal.',
+    desc: 'Dos bases hembra subminiatura Binder serie 712 (M9×0,5, IP67) en la tapa trasera: tuerca hexagonal de panel por fuera, brida con junta tórica y copas de soldadura por dentro. El de agua se muestra con su latiguillo enchufado; el de escape destapado, con ' + (IS_V16 ? '3' : '4') + ' contactos dorados y la chaveta de codificación.' + (IS_V16 ? ' Desde v1.6.1 los dos puertos copian el conector TEMP del AiM MyChron 5 (3 polos: pin 1 termopar, pin 2 masa, pin 3 termorresistencia), así que las sondas AiM se conectan con sus latiguillos de siempre.' : '') + ' Cableado interno a los JST GH J2B/J2A de la PCB. Incluye el electrodo de cobre del RPM sin contacto, pegado por dentro de la tapa detrás del ojal.',
     specs: [
-      ['Agua (izq.)', 'Binder 09-0412-00-04 → J2B (PT100 AiM / NTC 10k Alfano)'],
-      ['EGT escape (der.)', 'Binder 09-0412-00-04 → J2A (termopar K aislado)'],
-      ['Latiguillo exterior', 'Binder 79-1409-12-04 · macho 4p · 2 m PUR'],
+      ...(IS_V16 ? [
+        ['Agua (izq.)', 'Binder 09-0408-00-03 (3p) · pin 3 → J2B.1 (TR1_IN) · pin 2 → GND · pin 1 NC'],
+        ['EGT escape (der.)', 'Binder 09-0408-00-03 (3p) · pin 1 → J2A.1 (TC+) · pin 2 → J2A.2 (TC−) · pin 3 NC'],
+        ['Sondas AiM', 'Termopar K con Binder 712 3p directo al EGT · termorresistencia X05TRM10A4512BPS con latiguillo V02PCB15BTR al H2O'],
+        ['Alfano / genéricas', 'Conector propio: cortar y soldar un macho Binder 99-0405-00-03 (3p)'],
+      ] : [
+        ['Agua (izq.)', 'Binder 09-0412-00-04 → J2B (PT100 AiM / NTC 10k Alfano)'],
+        ['EGT escape (der.)', 'Binder 09-0412-00-04 → J2A (termopar K aislado)'],
+        ['Latiguillo exterior', 'Binder 79-1409-12-04 · macho 4p · 2 m PUR'],
+      ]),
       ['RPM (sin conector)', 'Cable AiM MC-004 / Alfano A1600 por el ojal exterior → electrodo de cobre 20 × 10 mm por dentro → J3_INT.1'],
     ],
   },
@@ -1389,7 +1396,8 @@ function buildBinders() {
   tagPickable(g, 'binders');
 }
 
-// v1.4+ : 2× Binder 712 4p IP67 (09-0412-00-04) — modelo detallado.
+// v1.4+ : 2× Binder 712 4p IP67 (09-0412-00-04) — modelo detallado. v1.6.1: 3p 09-0408-00-03 (pinout MyChron 5).
+const BINDER_PINS = IS_V16 ? 3 : 4;
 //   Izq. (-46,-19) = Agua → J2B · Der. (+46,-19) = EGT escape → J2A.
 //   Exterior (-Z): tuerca hexagonal de panel + casquillo roscado M9×0,5. El de agua lleva enchufado su
 //   latiguillo 79-1409-12-04 (tuerca moleteada + cuerpo + manguito estriado + cable PUR); el de escape va
@@ -1474,8 +1482,8 @@ function buildBinders712() {
       bore.rotation.x = Math.PI / 2; bore.position.z = -7.85; bg.add(bore);
       const face = new THREE.Mesh(new THREE.CircleGeometry(3.6, 40), pbt);
       face.rotation.x = Math.PI; face.position.z = -7.45; bg.add(face);
-      for (let k = 0; k < 4; k++) {
-        const a = Math.PI / 4 + k * Math.PI / 2;
+      for (let k = 0; k < BINDER_PINS; k++) {
+        const a = BINDER_PINS === 3 ? -Math.PI / 2 + k * 2 * Math.PI / 3 : Math.PI / 4 + k * Math.PI / 2;
         const ring = new THREE.Mesh(new THREE.RingGeometry(0.33, 0.58, 20), gold);
         ring.rotation.x = Math.PI; ring.position.set(Math.cos(a) * 1.55, Math.sin(a) * 1.55, -7.47); bg.add(ring);
         const hole = new THREE.Mesh(new THREE.CircleGeometry(0.33, 16), rubber);
@@ -1492,8 +1500,8 @@ function buildBinders712() {
     oring.position.z = 2.72; bg.add(oring);
     bg.add(lathe(threadProf(4.05, 4.3, 3.6, 9.6, 0.5), nickelDark));         // cuerpo trasero
     bg.add(lathe([[0, 9.6], [3.9, 9.6], [3.9, 10.7], [0, 10.7]], pbt));       // aislante trasero
-    for (let k = 0; k < 4; k++) {
-      const a = Math.PI / 4 + k * Math.PI / 2;
+    for (let k = 0; k < BINDER_PINS; k++) {
+      const a = BINDER_PINS === 3 ? -Math.PI / 2 + k * 2 * Math.PI / 3 : Math.PI / 4 + k * Math.PI / 2;
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 2.0, 12, 1, true), gold);
       cup.material.side = THREE.DoubleSide;
       cup.rotation.x = Math.PI / 2; cup.position.set(Math.cos(a) * 1.55, Math.sin(a) * 1.55, 11.7); bg.add(cup);
